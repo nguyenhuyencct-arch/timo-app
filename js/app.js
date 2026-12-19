@@ -1,4 +1,4 @@
-/* Ứng dụng Luyện Toán TIMO — giao diện một trang, không cần máy chủ.
+/* SaoToán — ứng dụng luyện Toán tư duy theo dạng đề TIMO — giao diện một trang, không cần máy chủ.
  *
  * Cấu trúc:
  *   Popup chọn lớp (lần đầu mở app, hoặc khi đổi lớp)
@@ -114,7 +114,7 @@
       back.className = 'modal-back';
       back.innerHTML = `
         <div class="modal onboard" role="dialog" aria-modal="true" aria-labelledby="ob-title">
-          <h2 id="ob-title">${first ? 'Chào mừng em đến với Luyện Toán TIMO! 👋' : 'Đổi lớp'}</h2>
+          <h2 id="ob-title">${first ? 'Chào mừng em đến với SaoToán! 👋' : 'Đổi lớp'}</h2>
           <p>Em đang học <b>lớp mấy</b>? Lộ trình, bài luyện và đề thi sẽ được chọn theo đúng lớp của em.</p>
           <div class="grade-grid">${[1, 2, 3, 4, 5, 6].map((g) => `
             <button class="grade-opt${g === sel ? ' selected' : ''}" data-g="${g}"><b>${g}</b><span>Lớp ${g}</span></button>`).join('')}
@@ -302,7 +302,7 @@
     const stars = list.reduce((a, l) => a + l.stars, 0);
     $app.innerHTML = `
       <section class="hero">
-        <h1>Lộ trình TIMO lớp ${grade}</h1>
+        <h1>Lộ trình lớp ${grade}</h1>
         <p>${list.length} chuyên đề theo 5 chủ đề. Mỗi chuyên đề: đọc phương pháp → xem ví dụ → luyện ${LESSON_LEN} câu. Đúng từ ${PASS}/${LESSON_LEN} câu để mở chuyên đề tiếp theo.</p>
         <div class="hero-progress">
           <div class="hp-bar"><div style="width:${(100 * done) / list.length}%"></div></div>
@@ -838,7 +838,7 @@
           <li>Đếm hình theo kích thước để không sót, không trùng.</li>
           <li>Khoảng 2 phút mỗi câu; câu khó để lại làm sau.</li>
         </ul>
-        <p class="hint">Thể thức thi có thể thay đổi theo từng năm — xem thông báo chính thức của Ban tổ chức. Mức huy chương trong app chỉ mang tính tham khảo. Ứng dụng không liên kết với Ban tổ chức TIMO.</p>
+        <p class="hint">Thể thức thi có thể thay đổi theo từng năm — xem thông báo chính thức của Ban tổ chức. Mức huy chương trong app chỉ mang tính tham khảo. SaoToán là sản phẩm độc lập, không liên kết với Ban tổ chức kỳ thi TIMO.</p>
       </section>`;
   }
 

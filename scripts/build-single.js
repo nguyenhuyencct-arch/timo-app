@@ -10,7 +10,7 @@ const html = read('index.html');
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 const body = html.split('<body>')[1].split('</body>')[0]
   .replace(/\s*<script src="[^"]+"><\/script>/g, '');
-const out = `<title>Luyện Toán TIMO</title>
+const out = `<title>SaoToán – Toán tư duy</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 ${read('css/styles.css')}

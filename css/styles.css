@@ -398,3 +398,15 @@ body[data-lang="gloss"] .gloss { display: block; font-style: italic; color: var(
 .seg-2 small { font-weight: 500; color: var(--muted); }
 .vqg-card { border: 2px solid color-mix(in srgb, var(--arith) 55%, var(--border)); }
 .seq { font-size: 22px; letter-spacing: 2px; white-space: normal; word-break: break-word; }
+
+/* Logo SaoToán: ngôi sao vàng trên nền xanh mòng két */
+.logo { background: #0e4f5c !important; color: #ffc93c; font-size: 20px; }
+/* Thanh trên cùng gọn trên màn hình hẹp */
+.grade-btn { white-space: nowrap; }
+@media (max-width: 440px) {
+  .topbar .brand { font-size: 16px; gap: 8px; }
+  .topbar .logo { width: 30px; height: 30px; }
+  .pickers { gap: 6px; }
+  .pickers select { max-width: 150px; padding: 6px 4px; font-size: 14px; }
+  .grade-btn { padding: 6px 9px; font-size: 15px; }
+}
