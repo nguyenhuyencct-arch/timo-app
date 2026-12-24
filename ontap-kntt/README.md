@@ -1,7 +1,7 @@
 # SaoÔn – Ôn bài lớp 3 theo sách Kết nối tri thức
 
 App ôn tập (web một trang, không cần cài đặt) cho học sinh lớp 3, chia theo môn → bài trong sách.
-Bắt đầu với môn **Công nghệ 3**: 10 bài, 315 câu hỏi (61 câu định nghĩa, khái niệm; 66 câu chỉ vào bộ phận trên hình).
+Bắt đầu với môn **Công nghệ 3**: 10 bài, 325 câu hỏi (61 câu định nghĩa, khái niệm; 66 câu chỉ vào bộ phận trên hình).
 
 ## Có gì
 - **Danh sách bài** chia theo Phần 1 (Công nghệ và đời sống) và Phần 2 (Thủ công kĩ thuật), có sao cho từng bài.
@@ -11,6 +11,7 @@ Bắt đầu với môn **Công nghệ 3**: 10 bài, 315 câu hỏi (61 câu đ�
 - **Ôn câu sai**: app ghi nhớ ý kiến thức bé làm sai và hỏi lại bằng câu hỏi khác; đúng 2 lần liên tiếp thì ý đó được xóa khỏi danh sách.
 - **Chỉ vào bộ phận** (đèn học, quạt điện, máy thu thanh, điều khiển ti vi): hình chỉ vào một bộ phận → chọn tên hoặc tác dụng; hoặc cho tên → bé chạm đúng bộ phận trên hình. Trong phần Học bài, bé chạm từng bộ phận để xem tên và tác dụng.
 - **Ôn khái niệm**: câu hỏi "X là gì?" và "định nghĩa này là của khái niệm nào?", ôn theo từng bài hoặc cả môn.
+- **Đề kiểm tra định kì**: Giữa HK I (bài 1–3), Cuối HK I (bài 1–6), Giữa HK II (bài 7–8), Cuối HK II (bài 7–10). Mỗi đề 35 phút: 16 câu trắc nghiệm (8 điểm, app chấm) + 2 câu tự luận (2 điểm, bố mẹ chấm theo đáp án gợi ý). Đề 1–5 cố định để làm lại so sánh điểm, và đề ngẫu nhiên.
 - **Kiểm tra** 20 câu (Phần 1, Phần 2 hoặc cả năm), chấm thang điểm 10, xem lại bài làm.
 - Tiến độ lưu trên trình duyệt (localStorage).
 
@@ -18,6 +19,7 @@ Bắt đầu với môn **Công nghệ 3**: 10 bài, 315 câu hỏi (61 câu đ�
 - `data/cong-nghe-3.js` – bài học, kiến thức cần nhớ, câu hỏi (nhóm theo mã ý kiến thức `c`).
 - `data/cong-nghe-3-hoc.js` – nội dung phần Học bài, chia theo mục.
 - `data/cong-nghe-3-hinh.js` – sinh câu hỏi chỉ vào bộ phận từ mô hình thiết bị (`DEV` trong `js/figures.js`).
+- `data/cong-nghe-3-de.js` – cấu hình đề định kì (phạm vi bài, cấu trúc điểm) và câu tự luận kèm gợi ý chấm.
 - `data/cong-nghe-3-khainiem.js` – câu hỏi định nghĩa, khái niệm (gắn `k: 1`).
 - `js/figures.js` – hình SVG. `js/app.js` – giao diện. `css/app.css`.
 - Thêm môn mới: tạo file `data/<mon>.js` cùng cấu trúc rồi thêm thẻ `<script>` vào `index.html`.

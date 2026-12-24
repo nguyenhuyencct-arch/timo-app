@@ -47,3 +47,15 @@ for (const l of SUBJECT.lessons) {
   assert.ok(multi / Object.keys(byC).length >= 0.5, l.id + ': quá ít ý có câu hỏi thay thế');
 }
 console.log(`OK: ${SUBJECT.lessons.length} bài, ${n} câu hỏi`);
+
+// Đề kiểm tra định kì
+const { FORMAT, EXAMS, ESSAYS } = require('../data/cong-nghe-3-de.js');
+for (const ex of EXAMS) {
+  for (const id of ex.lessons) assert.ok(SUBJECT.lessons.some((l) => l.id === id), ex.id + ': không có bài ' + id);
+  const pool = ex.lessons.reduce((a, id) => a + SUBJECT.lessons.find((l) => l.id === id).questions.length, 0);
+  assert.ok(pool >= FORMAT.mcq * 3, ex.id + ': ngân hàng câu quá ít so với số câu của đề');
+  assert.ok(ex.lessons.reduce((a, id) => a + (ESSAYS[id] || []).length, 0) >= FORMAT.essays * 2, ex.id + ': thiếu câu tự luận');
+}
+for (const [id, list] of Object.entries(ESSAYS)) for (const e of list) assert.ok(e.q && e.g, id + ': câu tự luận thiếu đề/gợi ý');
+assert.strictEqual(FORMAT.mcq * FORMAT.mcqPoint + FORMAT.essays * FORMAT.essayPoint, 10, 'tổng điểm đề phải là 10');
+console.log(`OK: ${EXAMS.length} đề định kì, ${Object.values(ESSAYS).flat().length} câu tự luận`);
