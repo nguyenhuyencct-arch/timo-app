@@ -77,7 +77,7 @@
   }
 
   // ---------- Điều hướng ----------
-  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro })[screen](...args); }
+  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts })[screen](...args); }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-go]');
     if (!el || el.disabled) return;
@@ -117,6 +117,7 @@
         <div class="quick">
           <button class="qk" data-go="review" data-args="${sid}" ${weak.length ? '' : 'disabled'}><b>❌ Ôn câu sai</b><span>${weak.length ? `${weak.length} ý cần ôn lại` : 'Chưa có câu sai'}</span></button>
           <button class="qk" data-go="testIntro" data-args="${sid}|all"><b>📝 Kiểm tra cả năm</b><span>${TEST_LEN} câu, chấm điểm 10</span></button>
+          <button class="qk" data-go="concepts" data-args="${sid}|all"><b>📘 Ôn khái niệm</b><span>${sub.lessons.reduce((a, l) => a + l.questions.filter((q) => q.k).length, 0)} câu định nghĩa, khái niệm</span></button>
         </div>
         ${sub.parts.map((pt) => `
           <section class="part">
@@ -160,6 +161,7 @@
         <section class="card stepcard${allLearned ? ' now' : ''}">
           <div class="sc-h"><span class="sc-n">2</span><div><h2>✏️ Luyện tập</h2><small>${Math.min(LESSON_LEN, les.questions.length)} câu có giải thích · ${stars ? `đã đạt <span class="st">${starStr(stars)}</span>` : 'chưa làm'}</small></div></div>
           <button class="btn ${allLearned ? 'main' : 'ghost'} wide" id="start">Luyện tập →</button>
+          ${les.questions.some((q) => q.k) ? `<button class="btn ghost wide" data-go="concepts" data-args="${sid}|${lid}">📘 Ôn khái niệm bài này (${les.questions.filter((q) => q.k).length} câu)</button>` : ''}
         </section>
         <details class="card sumbox"><summary>💡 Kiến thức cần nhớ (tóm tắt cả bài)</summary>
           <ul class="sum">${les.summary.map((x) => `<li>${x}</li>`).join('')}</ul>
@@ -233,6 +235,17 @@
         <button class="btn ghost wide" data-go="lesson" data-args="${sid}|${les.id}">Về trang bài học</button>
       </main>`;
     document.getElementById('start').addEventListener('click', () => practice(sub, les));
+  }
+
+  // ---------- Ôn khái niệm (câu hỏi định nghĩa) ----------
+  function concepts(sid, lid) {
+    const sub = byId(sid); if (!sub) return home();
+    const lessons = lid === 'all' ? sub.lessons : [lessonOf(sub, lid)];
+    const pool = lessons.flatMap((l) => l.questions.filter((q) => q.k).map((q) => ({ q, lessonId: l.id })));
+    const back = lid === 'all' ? ['subject', sid] : ['lesson', `${sid}|${lid}`];
+    const qs = pickQuestions(pool, lid === 'all' ? 15 : pool.length);
+    quiz(sub, '📘 Ôn khái niệm', qs, (right, total) => done(sub, right, total, '', [
+      ['concepts', `${sid}|${lid}`, 'Ôn lượt khác'], [back[0], back[1], lid === 'all' ? 'Về danh sách bài' : 'Về bài học']], back), back);
   }
 
   // ---------- Bộ chạy câu hỏi ----------
