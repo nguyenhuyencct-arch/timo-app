@@ -1,0 +1,25 @@
+# SaoÔn – Ôn bài lớp 3 theo sách Kết nối tri thức
+
+App ôn tập (web một trang, không cần cài đặt) cho học sinh lớp 3, chia theo môn → bài trong sách.
+Bắt đầu với môn **Công nghệ 3**: 10 bài, 188 câu hỏi.
+
+## Có gì
+- **Danh sách bài** chia theo Phần 1 (Công nghệ và đời sống) và Phần 2 (Thủ công kĩ thuật), có sao cho từng bài.
+- **Kiến thức cần nhớ** mỗi bài, kèm hình minh họa có đánh số bộ phận (đèn học, quạt điện, biển báo).
+- **Luyện tập** 10 câu/lượt, mỗi câu có giải thích ngay. Làm sai thì có nút "Làm câu khác cùng ý".
+- **Ôn câu sai**: app ghi nhớ ý kiến thức bé làm sai và hỏi lại bằng câu hỏi khác; đúng 2 lần liên tiếp thì ý đó được xóa khỏi danh sách.
+- **Kiểm tra** 20 câu (Phần 1, Phần 2 hoặc cả năm), chấm thang điểm 10, xem lại bài làm.
+- Tiến độ lưu trên trình duyệt (localStorage).
+
+## Cấu trúc
+- `data/cong-nghe-3.js` – bài học, kiến thức cần nhớ, câu hỏi (nhóm theo mã ý kiến thức `c`).
+- `js/figures.js` – hình SVG. `js/app.js` – giao diện. `css/app.css`.
+- Thêm môn mới: tạo file `data/<mon>.js` cùng cấu trúc rồi thêm thẻ `<script>` vào `index.html`.
+
+## Lệnh
+```
+node ontap-kntt/tests/data.test.js     # kiểm tra ngân hàng câu hỏi
+node ontap-kntt/scripts/build-single.js  # tạo dist/saoon.html (một file)
+```
+
+Câu hỏi do SaoÔn tự soạn dựa trên nội dung từng bài, không phải tài liệu chính thức của Nhà xuất bản.

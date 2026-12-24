@@ -1,0 +1,21 @@
+// Gộp index.html + CSS + JS thành một file HTML duy nhất (dist/saoon.html) để đăng lên claude.ai.
+// Chạy: node ontap-kntt/scripts/build-single.js
+const fs = require('fs');
+const path = require('path');
+const root = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
+const html = read('index.html');
+const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
+const out = `<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SaoÔn – Ôn bài lớp 3 Kết nối tri thức</title>
+<style>
+${read('css/app.css')}
+</style></head><body>
+<div id="app"></div>
+${scripts.map((src) => `<script>\n${read(src)}\n</script>`).join('\n')}
+</body></html>
+`;
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
+fs.writeFileSync(path.join(root, 'dist/saoon.html'), out);
+console.log('Đã tạo dist/saoon.html (' + Math.round(out.length / 1024) + ' KB)');
