@@ -77,7 +77,7 @@
   }
 
   // ---------- Điều hướng ----------
-  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, review, testIntro })[screen](...args); }
+  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro })[screen](...args); }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-go]');
     if (!el || el.disabled) return;
@@ -124,7 +124,7 @@
             ${sub.lessons.filter((l) => l.part === pt.id).map((l) => {
               const s = st[sid + ':' + l.id], pct = s && s.total ? Math.round((100 * s.right) / s.total) : null;
               return `<button class="les${p[l.id] ? ' done' : ''}" data-go="lesson" data-args="${sid}|${l.id}">
-                <span class="no">${l.no}</span><span class="lt">Bài ${l.no}. ${l.title}<small>${pct === null ? `${l.questions.length} câu hỏi` : `Đúng ${pct}%`}</small></span><span class="st">${starStr(p[l.id] || 0)}</span></button>`;
+                <span class="no">${l.no}</span><span class="lt">Bài ${l.no}. ${l.title}<small>${(() => { const g = learnedOf(sid, l.id).length, n = (l.learn || []).length; return `${g >= n && n ? '📖 Đã học' : g ? `📖 Học ${g}/${n} mục` : '📖 Chưa học'} · ${pct === null ? 'chưa luyện' : `đúng ${pct}%`}`; })()}</small></span><span class="st">${starStr(p[l.id] || 0)}</span></button>`;
             }).join('')}
           </section>`).join('')}
         <p class="note">Câu hỏi do SaoÔn soạn theo nội dung từng bài trong sách, không phải tài liệu chính thức của Nhà xuất bản.</p>
@@ -132,33 +132,107 @@
   }
 
   // ---------- Bài học: kiến thức cần nhớ ----------
+  // ---------- Đã học mục nào ----------
+  const learnedOf = (sid, lid) => ((store.get('learned', {})[sid] || {})[lid]) || [];
+  function markLearned(sid, lid, k) {
+    const all = store.get('learned', {}); const m = all[sid] || {}; const arr = m[lid] || [];
+    if (!arr.includes(k)) arr.push(k);
+    m[lid] = arr; all[sid] = m; store.set('learned', all);
+  }
+
+  // ---------- Bài học: trang tổng quan ----------
   function lesson(sid, lid) {
     const sub = byId(sid), les = sub && lessonOf(sub, lid); if (!les) return home();
     const idx = sub.lessons.indexOf(les), nextL = sub.lessons[idx + 1];
+    const secs = les.learn || [], got = learnedOf(sid, lid), stars = progOf(sid)[lid] || 0;
+    const allLearned = secs.length && secs.every((_, k) => got.includes(k));
     $app.innerHTML = `${head(`Bài ${les.no}`, ['subject', sid])}
       <main class="wrap">
-        <section class="card">
+        <section class="les-hero">
           <span class="chip">${sub.parts.find((p) => p.id === les.part).name}</span>
-          <h1 class="lt-h">Bài ${les.no}. ${les.title}</h1>
-          <h2 class="kh">💡 Kiến thức cần nhớ</h2>
-          <ul class="sum">${les.summary.map((s) => `<li>${s}</li>`).join('')}</ul>
-          ${les.figure && FIG[les.figure] ? `<div class="fig-box">${FIG[les.figure]}</div>` : ''}
+          <h1>Bài ${les.no}. ${les.title}</h1>
         </section>
-        <button class="btn main wide" id="start">Luyện tập ${Math.min(LESSON_LEN, les.questions.length)} câu →</button>
+        <section class="card stepcard${allLearned ? ' fin' : ' now'}">
+          <div class="sc-h"><span class="sc-n">1</span><div><h2>📖 Học bài</h2><small>${got.length}/${secs.length} mục đã học</small></div></div>
+          <ol class="toc">${secs.map((x, k) => `<li><button data-go="learn" data-args="${sid}|${lid}|${k}"><span class="tk">${got.includes(k) ? '✓' : k + 1}</span>${x.t}</button></li>`).join('')}</ol>
+          <button class="btn ${allLearned ? 'ghost' : 'main'} wide" data-go="learn" data-args="${sid}|${lid}|${allLearned ? 0 : Math.max(0, secs.findIndex((_, k) => !got.includes(k)))}">${allLearned ? 'Học lại từ đầu' : got.length ? 'Học tiếp →' : 'Bắt đầu học →'}</button>
+        </section>
+        <section class="card stepcard${allLearned ? ' now' : ''}">
+          <div class="sc-h"><span class="sc-n">2</span><div><h2>✏️ Luyện tập</h2><small>${Math.min(LESSON_LEN, les.questions.length)} câu có giải thích · ${stars ? `đã đạt <span class="st">${starStr(stars)}</span>` : 'chưa làm'}</small></div></div>
+          <button class="btn ${allLearned ? 'main' : 'ghost'} wide" id="start">Luyện tập →</button>
+        </section>
+        <details class="card sumbox"><summary>💡 Kiến thức cần nhớ (tóm tắt cả bài)</summary>
+          <ul class="sum">${les.summary.map((x) => `<li>${x}</li>`).join('')}</ul>
+        </details>
         ${nextL ? `<button class="btn ghost wide" data-go="lesson" data-args="${sid}|${nextL.id}">Bài tiếp: ${nextL.title} →</button>` : ''}
       </main>`;
-    document.getElementById('start').addEventListener('click', () => {
-      const qs = pickQuestions(les.questions.map((q) => ({ q, lessonId: les.id })), LESSON_LEN);
-      quiz(sub, `Bài ${les.no}`, qs, (right, total) => {
-        const stars = starsFor(right, total);
-        setStars(sid, les.id, stars);
-        done(sub, right, total, `<p class="stars-big">${starStr(stars)}</p>`, [
-          ['lesson', `${sid}|${les.id}`, 'Luyện lại bài này'],
-          ...(nextL ? [['lesson', `${sid}|${nextL.id}`, `Bài tiếp: ${nextL.title}`]] : []),
-          ['subject', sid, 'Về danh sách bài'],
-        ], ['subject', sid]);
-      });
-    });
+    document.getElementById('start').addEventListener('click', () => practice(sub, les));
+  }
+
+  function practice(sub, les) {
+    const sid = sub.id, nextL = sub.lessons[sub.lessons.indexOf(les) + 1];
+    const qs = pickQuestions(les.questions.map((q) => ({ q, lessonId: les.id })), LESSON_LEN);
+    quiz(sub, `Bài ${les.no}`, qs, (right, total) => {
+      const stars = starsFor(right, total);
+      setStars(sid, les.id, stars);
+      done(sub, right, total, `<p class="stars-big">${starStr(stars)}</p>`, [
+        ['lesson', `${sid}|${les.id}`, 'Về bài học'],
+        ...(nextL ? [['lesson', `${sid}|${nextL.id}`, `Bài tiếp: ${nextL.title}`]] : []),
+        ['subject', sid, 'Về danh sách bài'],
+      ], ['lesson', `${sid}|${les.id}`]);
+    }, ['lesson', `${sid}|${les.id}`]);
+  }
+
+  // ---------- Học từng mục ----------
+  function learn(sid, lid, k) {
+    const sub = byId(sid), les = sub && lessonOf(sub, lid); if (!les) return home();
+    const secs = les.learn || []; k = +k;
+    if (k >= secs.length) return learnEnd(sub, les);
+    const sec = secs[k];
+    markLearned(sid, lid, k);
+    const pool = sec.ask ? les.questions.filter((q) => q.c === sec.ask) : [];
+    const q = pool.length ? build(pick(pool), les.id) : null;
+    $app.innerHTML = `${head(`Bài ${les.no} · Học bài`, ['lesson', `${sid}|${lid}`])}
+      <main class="wrap">
+        <div class="dots">${secs.map((_, j) => `<button class="dot${j === k ? ' cur' : j < k ? ' dn' : ''}" data-go="learn" data-args="${sid}|${lid}|${j}" aria-label="Mục ${j + 1}"></button>`).join('')}<span>Mục ${k + 1}/${secs.length}</span></div>
+        <article class="card learn">
+          <h1><span class="mn">${k + 1}</span>${sec.t}</h1>
+          ${sec.fig && FIG[sec.fig] ? `<div class="fig-box">${FIG[sec.fig]}</div>` : ''}
+          <div class="lbody">${sec.html}</div>
+        </article>
+        ${q ? `<article class="card q check"><span class="chip">⚡ Kiểm tra nhanh</span>
+          <div class="qt">${q.q}</div>
+          ${q.fig && FIG[q.fig] && q.fig !== sec.fig ? `<div class="fig-box">${FIG[q.fig]}</div>` : ''}
+          <div class="opts${q.t === 'tf' ? ' two' : ''}">${q.opts.map((o, j) => `<button class="opt" data-k="${j}"><i>${q.t === 'tf' ? (j ? '✗' : '✓') : L[j]}</i><span>${o}</span></button>`).join('')}</div>
+          <div id="fb"></div></article>` : ''}
+        <div class="acts">
+          ${k ? `<button class="btn ghost" data-go="learn" data-args="${sid}|${lid}|${k - 1}">← Mục trước</button>` : ''}
+          <button class="btn main" id="nextsec" data-go="learn" data-args="${sid}|${lid}|${k + 1}">${k + 1 < secs.length ? 'Mục tiếp →' : 'Hoàn thành ✓'}</button>
+        </div>
+      </main>`;
+    if (q) {
+      $app.querySelectorAll('.check .opt').forEach((b) => b.addEventListener('click', () => {
+        const j = +b.dataset.k, ok = q.opts[j] === q.ans;
+        record(sub, q, ok);
+        $app.querySelectorAll('.check .opt').forEach((x) => {
+          x.disabled = true;
+          if (q.opts[+x.dataset.k] === q.ans) x.classList.add('ok'); else if (+x.dataset.k === j) x.classList.add('no');
+        });
+        document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><h3>${ok ? '🎉 Đúng rồi!' : `😅 Chưa đúng. Đáp án: <b>${q.ans}</b>`}</h3><p>${q.e}</p></div>`;
+      }));
+    }
+  }
+
+  function learnEnd(sub, les) {
+    const sid = sub.id;
+    $app.innerHTML = `${head(`Bài ${les.no} · Học bài`, ['lesson', `${sid}|${les.id}`])}
+      <main class="wrap">
+        <section class="card center"><div class="big">🎓</div><h1>Em đã học xong Bài ${les.no}!</h1><p>Đọc lại phần tóm tắt rồi luyện tập để nhận sao nhé.</p></section>
+        <section class="card"><h2 class="kh">💡 Kiến thức cần nhớ</h2><ul class="sum">${les.summary.map((x) => `<li>${x}</li>`).join('')}</ul></section>
+        <button class="btn main wide" id="start">✏️ Luyện tập ${Math.min(LESSON_LEN, les.questions.length)} câu →</button>
+        <button class="btn ghost wide" data-go="lesson" data-args="${sid}|${les.id}">Về trang bài học</button>
+      </main>`;
+    document.getElementById('start').addEventListener('click', () => practice(sub, les));
   }
 
   // ---------- Bộ chạy câu hỏi ----------

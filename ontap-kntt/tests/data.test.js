@@ -2,6 +2,7 @@
 const assert = require('assert');
 const { SUBJECT } = require('../data/cong-nghe-3.js');
 const { FIG } = require('../js/figures.js');
+const { LEARN } = require('../data/cong-nghe-3-hoc.js');
 let n = 0;
 assert.strictEqual(SUBJECT.lessons.length, 10, 'Công nghệ 3 có 10 bài');
 const seen = new Set();
@@ -9,6 +10,13 @@ for (const l of SUBJECT.lessons) {
   assert.ok(l.summary.length >= 3, l.id + ': thiếu kiến thức cần nhớ');
   assert.ok(l.questions.length >= 12, l.id + ': ít nhất 12 câu');
   if (l.figure) assert.ok(FIG[l.figure], l.id + ': thiếu hình ' + l.figure);
+  const secs = LEARN[l.id];
+  assert.ok(secs && secs.length >= 3, l.id + ': phần học bài cần ít nhất 3 mục');
+  for (const sc of secs) {
+    assert.ok(sc.t && sc.html, l.id + ': mục học thiếu tên/nội dung');
+    if (sc.fig) assert.ok(FIG[sc.fig], l.id + ': thiếu hình ' + sc.fig);
+    assert.ok(sc.ask && l.questions.some((q) => q.c === sc.ask), l.id + ': mục "' + sc.t + '" có ask không khớp câu hỏi nào: ' + sc.ask);
+  }
   const byC = {};
   for (const q of l.questions) {
     n++;

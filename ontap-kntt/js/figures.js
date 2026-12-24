@@ -39,7 +39,25 @@
       <rect x="32" y="46" width="56" height="50" rx="8" fill="#1f5fbf"/><rect x="38" y="54" width="44" height="18" rx="3" fill="#fff"/><circle cx="44" cy="100" r="6" fill="#1f5fbf"/><circle cx="76" cy="100" r="6" fill="#1f5fbf"/>
       <text x="60" y="124" font-size="14" font-weight="800" text-anchor="middle" fill="#1f5fbf">BUS</text>`, 'Biển hình chữ nhật màu xanh có hình xe buýt'),
   };
-  FIG.signs = `<div class="sign-row">${[['sign-noentry', 'Biển cấm<br><small>hình tròn, viền đỏ</small>'], ['sign-warning', 'Biển báo nguy hiểm<br><small>tam giác, viền đỏ, nền vàng</small>'], ['sign-bus', 'Biển chỉ dẫn<br><small>vuông/chữ nhật, màu xanh</small>']].map(([k, t]) => `<figure>${FIG[k]}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
+  // Sơ đồ: đài phát → sóng → ăng ten → máy thu
+  const chain = (label1, label2, device) => S(300, 150, `
+      <rect x="14" y="62" width="62" height="58" rx="6" fill="#5b8de0"/><rect x="24" y="74" width="12" height="12" fill="#fff"/><rect x="54" y="74" width="12" height="12" fill="#fff"/><rect x="38" y="98" width="14" height="22" fill="#fff"/>
+      <path d="M45 62 L45 18" stroke="#3f6fc4" stroke-width="4"/><path d="M35 62 L45 22 L55 62" fill="none" stroke="#3f6fc4" stroke-width="2"/><circle cx="45" cy="16" r="5" fill="#ff7a45"/>
+      ${[0, 1, 2].map((i) => `<path d="M${105 + i * 26} 34 q 12 18 0 36" fill="none" stroke="#ff7a45" stroke-width="3" opacity="${1 - i * 0.25}"/>`).join('')}
+      ${device}
+      <text x="45" y="140" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">${label1}</text>
+      <text x="232" y="140" font-size="13" font-weight="700" text-anchor="middle" fill="currentColor">${label2}</text>
+      <text x="138" y="96" font-size="11" text-anchor="middle" fill="currentColor">tín hiệu</text>`, `${label1} phát tín hiệu, ${label2} thu tín hiệu qua ăng ten`);
+  FIG['radio-chain'] = chain('Đài phát thanh', 'Máy thu thanh', `
+      <line x1="250" y1="78" x2="270" y2="30" stroke="#555" stroke-width="3"/><circle cx="270" cy="28" r="4" fill="#555"/>
+      <rect x="192" y="76" width="82" height="46" rx="10" fill="#ffd257" stroke="#e0a800" stroke-width="2"/>
+      <circle cx="216" cy="99" r="14" fill="#fff6c7" stroke="#e0a800" stroke-width="2"/>${[0, 1, 2].map((i) => `<line x1="240" y1="${90 + i * 8}" x2="264" y2="${90 + i * 8}" stroke="#e0a800" stroke-width="2"/>`).join('')}`);
+  FIG['tv-chain'] = chain('Đài truyền hình', 'Máy thu hình', `
+      <line x1="222" y1="70" x2="206" y2="40" stroke="#555" stroke-width="3"/><line x1="242" y1="70" x2="258" y2="40" stroke="#555" stroke-width="3"/>
+      <rect x="186" y="70" width="92" height="54" rx="6" fill="#2f4f8f"/><rect x="193" y="77" width="78" height="40" rx="3" fill="#9fd3ff"/>
+      <circle cx="218" cy="92" r="6" fill="#ffd257"/><path d="M196 114 L216 98 L232 110 L248 96 L268 114 Z" fill="#4caf7d"/>`);
+
+  FIG.signs =`<div class="sign-row">${[['sign-noentry', 'Biển cấm<br><small>hình tròn, viền đỏ</small>'], ['sign-warning', 'Biển báo nguy hiểm<br><small>tam giác, viền đỏ, nền vàng</small>'], ['sign-bus', 'Biển chỉ dẫn<br><small>vuông/chữ nhật, màu xanh</small>']].map(([k, t]) => `<figure>${FIG[k]}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
 
   const api = { FIG };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
