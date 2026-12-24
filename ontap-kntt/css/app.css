@@ -80,3 +80,17 @@ h1{font-size:22px;margin:4px 0 8px;line-height:1.3}h2{font-size:18px;margin:0}
 .tip,.warn{padding:10px 12px;border-radius:12px;margin:10px 0}.tip{background:rgba(61,106,224,.1)}.tip::before{content:"💡 Em có biết? ";font-weight:700;color:var(--pri)}
 .warn{background:var(--nobg)}.warn::before{content:"⚠️ Lưu ý: ";font-weight:700;color:var(--no)}
 .check{border-style:dashed}
+/* Hình có bộ phận chọn được */
+.tapbox .fig,.explore .fig{width:100%;max-width:340px;height:auto}
+.dev .pt{transition:opacity .2s,filter .2s}
+.dev.dim .pt{opacity:.28}.dev.dim .pt.on,.dev.dim .pt.ok,.dev.dim .pt.no{opacity:1}
+.dev .pt.on{filter:drop-shadow(0 0 3px #ff4d2e) drop-shadow(0 0 6px #ff4d2e)}
+.dev.tap .pt{cursor:pointer;outline:none}
+.dev.tap .pt:hover,.dev.tap .pt:focus-visible{filter:drop-shadow(0 0 3px #3d6ae0) drop-shadow(0 0 5px #3d6ae0)}
+.dev .pt.sel{filter:drop-shadow(0 0 3px #ff7a45) drop-shadow(0 0 7px #ff7a45)}
+.dev .pt.ok{filter:drop-shadow(0 0 3px #1fa968) drop-shadow(0 0 7px #1fa968)}
+.dev .pt.no{filter:drop-shadow(0 0 3px #e0453a) drop-shadow(0 0 7px #e0453a)}
+.dev .pointer{pointer-events:none}
+.taphint{text-align:center;color:var(--mut);font-size:14px;margin:4px 0 0}
+.exinfo{text-align:center;background:var(--bg);border-radius:12px;padding:10px 12px;margin:0 0 10px;min-height:48px}
+.exinfo b{color:var(--acc)}

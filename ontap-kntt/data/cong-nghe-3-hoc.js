@@ -36,8 +36,8 @@
       { t: 'Vai trò của đèn học', ask: 'den-congdung',
         html: `<p><b>Đèn học</b> chiếu sáng giúp em nhìn rõ khi <b>học bài, đọc sách, viết bài</b>, nhất là vào buổi tối.</p>
           <p class="tip">Đèn học có nhiều hình dáng và màu sắc khác nhau. Em có thể chọn chiếc đèn mình thích, miễn là chiếu sáng tốt và an toàn.</p>` },
-      { t: 'Một số bộ phận chính của đèn học', fig: 'lamp', ask: 'den-hinh',
-        html: `<p>Quan sát hình và nhớ tên, tác dụng của 6 bộ phận:</p>
+      { t: 'Một số bộ phận chính của đèn học', explore: 'lamp', ask: 'den-hinh',
+        html: `<p>Chạm vào từng bộ phận trên hình để xem tên. Nhớ tên và tác dụng của 6 bộ phận:</p>
           ${pairs([['① Chụp đèn', 'Bảo vệ bóng đèn, tập trung ánh sáng và chống mỏi mắt'], ['② Thân đèn', 'Điều chỉnh hướng chiếu sáng'], ['③ Dây nguồn', 'Nối đèn học với nguồn điện'], ['④ Bóng đèn', 'Phát ra ánh sáng'], ['⑤ Đế đèn', 'Giữ cho đèn đứng vững'], ['⑥ Công tắc', 'Bật và tắt đèn']])}` },
       { t: 'Sử dụng đèn học đúng cách', ask: 'den-buoc',
         html: `<p>Em làm theo 4 bước:</p>
@@ -52,8 +52,8 @@
         html: `<p><b>Quạt điện</b> tạo ra gió để <b>làm mát</b>.</p>
           <p>Một số loại quạt điện:</p>
           ${pairs([['Quạt trần', 'Treo trên trần nhà'], ['Quạt bàn', 'Đặt trên bàn'], ['Quạt treo tường', 'Treo trên tường'], ['Quạt hộp', 'Cánh quạt nằm trong một khung hộp']])}` },
-      { t: 'Một số bộ phận chính của quạt điện', fig: 'fan', ask: 'quat-hinh',
-        html: `<p>Quan sát hình và nhớ 8 bộ phận:</p>
+      { t: 'Một số bộ phận chính của quạt điện', explore: 'fan', ask: 'quat-hinh',
+        html: `<p>Chạm vào từng bộ phận trên hình để xem tên. Nhớ 8 bộ phận:</p>
           ${pairs([['① Lồng quạt', 'Bảo vệ cánh quạt, an toàn cho người dùng'], ['② Cánh quạt', 'Tạo ra gió'], ['③ Các nút điều khiển', 'Bật, tắt, chỉnh tốc độ quay'], ['④ Đế quạt', 'Giữ cho quạt đứng vững'], ['⑤ Tuốc năng', 'Giúp thay đổi hướng gió'], ['⑥ Hộp động cơ', 'Chứa động cơ của quạt'], ['⑦ Thân quạt', 'Đỡ động cơ và cánh quạt, chỉnh được độ cao'], ['⑧ Dây nguồn', 'Nối quạt với nguồn điện']])}` },
       { t: 'Sử dụng quạt điện đúng cách', ask: 'quat-buoc',
         html: `${steps(['Đặt quạt trên bề mặt <b>bằng phẳng, chắc chắn</b>.', 'Bật quạt và chọn tốc độ quay của cánh quạt.', 'Điều chỉnh hướng gió.', 'Tắt quạt khi không sử dụng.'])}` },
@@ -70,7 +70,7 @@
       { t: 'Một số chương trình phát thanh', ask: 'tt-chuongtrinh',
         html: `<p>Có rất nhiều chương trình: thời sự, quảng cáo, sức khỏe, công nghệ… Các chương trình <b>phù hợp với học sinh</b>:</p>
           ${list('do', ['Ca nhạc thiếu nhi', 'Đọc truyện dài kì', 'Chương trình thiếu nhi', 'Giáo dục từ xa'])}` },
-      { t: 'Sử dụng máy thu thanh', ask: 'tt-buoc',
+      { t: 'Sử dụng máy thu thanh', explore: 'radio', ask: 'tt-bophan',
         html: `${steps(['Bật công tắc nguồn.', 'Xoay núm điều chỉnh âm lượng để âm thanh to hoặc nhỏ.', 'Chọn kênh phát thanh.', 'Tắt nguồn khi không sử dụng.'])}
           <p class="tip">Kênh phát thanh có hai loại sóng <b>AM</b> và <b>FM</b>. Ví dụ: VOV1, VOV2, VOV Giao thông.</p>
           <p class="warn">Chỉ bật âm lượng <b>vừa đủ nghe</b>, không bật quá to.</p>` },
@@ -84,7 +84,7 @@
         html: `${pairs([['🏢 Đài truyền hình', 'Nơi <b>sản xuất</b> các chương trình truyền hình và phát sóng đi.'], ['📺 Máy thu hình', 'Thu nhận chương trình bằng <b>ăng ten thu sóng</b>, rồi hiện hình ảnh và phát âm thanh.']])}` },
       { t: 'Một số chương trình truyền hình', ask: 'th-chuongtrinh',
         html: `<p>Em nên chọn các chương trình <b>phù hợp với lứa tuổi</b>, ví dụ: Giọng hát Việt nhí, Bữa trưa vui vẻ, Học cùng con, Học thông qua chơi…</p>` },
-      { t: 'Sử dụng điều khiển từ xa', ask: 'th-buoc',
+      { t: 'Sử dụng điều khiển từ xa', explore: 'remote', ask: 'th-remote',
         html: `<p>Dùng <b>điều khiển từ xa</b> để:</p>
           ${steps(['Bật ti vi (nút nguồn).', 'Điều chỉnh âm lượng (nút âm lượng).', 'Điều chỉnh kênh (nút chọn kênh).', 'Tắt ti vi khi không xem (nút nguồn).'])}` },
       { t: 'Xem ti vi đúng cách', ask: 'th-xem',

@@ -3,6 +3,7 @@
   'use strict';
   const SUBJECTS = window.ONTAP_SUBJECTS || [];
   const FIG = window.ONTAP_FIG || {};
+  const DV = window.ONTAP_DEV || { devSvg: () => '', figOf: () => '' };
   const $app = document.getElementById('app');
   const LESSON_LEN = 10;   // số câu mỗi lượt luyện bài
   const TEST_LEN = 20;     // số câu mỗi bài kiểm tra
@@ -34,7 +35,33 @@
   /** Tạo câu hỏi để hiển thị: trộn thứ tự đáp án; câu Đúng/Sai có 2 lựa chọn. */
   function build(q, lessonId) {
     if (q.t === 'tf') return { ...q, lessonId, opts: ['Đúng', 'Sai'], ans: q.a ? 'Đúng' : 'Sai' };
+    if (q.t === 'tap') { const names = DV.DEV[q.dev].parts.map((p) => p.n); return { ...q, lessonId, opts: names, ans: names[q.part] }; }
     return { ...q, lessonId, opts: shuffle(q.o), ans: q.o[0] };
+  }
+  /** Mã nhận diện câu hỏi (cùng đề nhưng khác hình vẫn là câu khác). */
+  const qid = (q) => q.q + '|' + (q.fig || '') + '|' + (q.part !== undefined ? q.part : '');
+  /** Hình kèm đề (không dùng cho câu chạm). */
+  const figBox = (q, skip) => (q.fig && q.fig !== skip && DV.figOf(q.fig) ? `<div class="fig-box">${DV.figOf(q.fig)}</div>` : '');
+  /** Vùng trả lời: các lựa chọn, hoặc hình để chạm. st: { sel, ok, no } */
+  function answerHTML(q, st = {}) {
+    if (q.t === 'tap') {
+      const o = { tap: !st.lock, sel: st.sel };
+      if (st.ok !== undefined) { o.ok = st.ok; if (st.no !== st.ok) o.no = st.no; }
+      return `<div class="fig-box tapbox">${DV.devSvg(q.dev, o)}</div>${st.lock ? '' : '<p class="taphint">👆 Chạm vào bộ phận trên hình</p>'}`;
+    }
+    return `<div class="opts${q.t === 'tf' ? ' two' : ''}">${q.opts.map((o, k) => `<button class="opt${st.sel === k ? ' sel' : ''}${st.ok === k ? ' ok' : ''}${st.no === k && st.no !== st.ok ? ' no' : ''}" data-k="${k}" ${st.lock ? 'disabled' : ''}><i>${q.t === 'tf' ? (k ? '✗' : '✓') : L[k]}</i><span>${o}</span></button>`).join('')}</div>`;
+  }
+  /** Gắn sự kiện chọn đáp án trong vùng box. */
+  function bindAnswer(box, fn) {
+    box.querySelectorAll('.opt[data-k], .tap .pt[data-k]').forEach((el) => {
+      el.addEventListener('click', () => fn(+el.dataset.k));
+      el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(+el.dataset.k); } });
+    });
+  }
+  /** Sau khi trả lời: khóa và tô đúng/sai. */
+  function lockAnswer(box, q, k) {
+    const area = box.querySelector('.ans');
+    area.innerHTML = answerHTML(q, { lock: true, ok: q.opts.indexOf(q.ans), no: k });
   }
   /** Chọn câu: mỗi ý kiến thức một câu trước, đủ rồi mới lấy thêm câu thứ hai của các ý. */
   function pickQuestions(pool, n) {
@@ -52,8 +79,8 @@
   /** Một câu khác cùng ý kiến thức (nếu có), tránh câu vừa hỏi. */
   function similar(sub, q) {
     const les = lessonOf(sub, q.lessonId);
-    const alts = les.questions.filter((x) => x.c === q.c && x.q !== q.q);
-    return build(alts.length ? pick(alts) : les.questions.find((x) => x.q === q.q), q.lessonId);
+    const alts = les.questions.filter((x) => x.c === q.c && qid(x) !== qid(q));
+    return build(alts.length ? pick(alts) : les.questions.find((x) => qid(x) === qid(q)), q.lessonId);
   }
 
   // ---------- Tiến độ, câu sai ----------
@@ -65,8 +92,8 @@
     store.set('stats', st);
     const weak = store.get('weak', {});
     const key = sub.id + ':' + q.c;
-    if (!ok) weak[key] = { s: sub.id, l: q.lessonId, c: q.c, need: MASTER, last: q.q, n: ((weak[key] && weak[key].n) || 0) + 1 };
-    else if (weak[key]) { weak[key].need--; weak[key].last = q.q; if (weak[key].need <= 0) delete weak[key]; }
+    if (!ok) weak[key] = { s: sub.id, l: q.lessonId, c: q.c, need: MASTER, last: qid(q), n: ((weak[key] && weak[key].n) || 0) + 1 };
+    else if (weak[key]) { weak[key].need--; weak[key].last = qid(q); if (weak[key].need <= 0) delete weak[key]; }
     store.set('weak', weak);
   }
   const weakOf = (sid) => Object.values(store.get('weak', {})).filter((w) => w.s === sid);
@@ -200,28 +227,34 @@
         <article class="card learn">
           <h1><span class="mn">${k + 1}</span>${sec.t}</h1>
           ${sec.fig && FIG[sec.fig] ? `<div class="fig-box">${FIG[sec.fig]}</div>` : ''}
+          ${sec.explore ? `<div class="fig-box explore">${DV.devSvg(sec.explore, { tap: true, tags: true })}</div><div class="exinfo" id="exinfo">👆 Chạm vào từng bộ phận trên hình để xem tên và tác dụng.</div>` : ''}
           <div class="lbody">${sec.html}</div>
         </article>
         ${q ? `<article class="card q check"><span class="chip">⚡ Kiểm tra nhanh</span>
           <div class="qt">${q.q}</div>
-          ${q.fig && FIG[q.fig] && q.fig !== sec.fig ? `<div class="fig-box">${FIG[q.fig]}</div>` : ''}
-          <div class="opts${q.t === 'tf' ? ' two' : ''}">${q.opts.map((o, j) => `<button class="opt" data-k="${j}"><i>${q.t === 'tf' ? (j ? '✗' : '✓') : L[j]}</i><span>${o}</span></button>`).join('')}</div>
+          ${figBox(q, sec.fig)}
+          <div class="ans">${answerHTML(q)}</div>
           <div id="fb"></div></article>` : ''}
         <div class="acts">
           ${k ? `<button class="btn ghost" data-go="learn" data-args="${sid}|${lid}|${k - 1}">← Mục trước</button>` : ''}
           <button class="btn main" id="nextsec" data-go="learn" data-args="${sid}|${lid}|${k + 1}">${k + 1 < secs.length ? 'Mục tiếp →' : 'Hoàn thành ✓'}</button>
         </div>
       </main>`;
+    if (sec.explore) {
+      const box = $app.querySelector('.explore'), d = DV.DEV[sec.explore];
+      bindAnswer(box, (j) => {
+        box.querySelectorAll('.pt').forEach((g) => g.classList.toggle('sel', +g.dataset.k === j));
+        document.getElementById('exinfo').innerHTML = `<b>${j + 1}. ${d.parts[j].n}</b><br>${d.parts[j].fn}`;
+      });
+    }
     if (q) {
-      $app.querySelectorAll('.check .opt').forEach((b) => b.addEventListener('click', () => {
-        const j = +b.dataset.k, ok = q.opts[j] === q.ans;
+      const card = $app.querySelector('.check');
+      bindAnswer(card, (j) => {
+        const ok = q.opts[j] === q.ans;
         record(sub, q, ok);
-        $app.querySelectorAll('.check .opt').forEach((x) => {
-          x.disabled = true;
-          if (q.opts[+x.dataset.k] === q.ans) x.classList.add('ok'); else if (+x.dataset.k === j) x.classList.add('no');
-        });
+        lockAnswer(card, q, j);
         document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}"><h3>${ok ? '🎉 Đúng rồi!' : `😅 Chưa đúng. Đáp án: <b>${q.ans}</b>`}</h3><p>${q.e}</p></div>`;
-      }));
+      });
     }
   }
 
@@ -265,22 +298,18 @@
           <article class="card q">
             ${q.t === 'tf' ? '<span class="chip">Đúng hay sai?</span>' : ''}
             <div class="qt">${q.q}</div>
-            ${q.fig && FIG[q.fig] ? `<div class="fig-box">${FIG[q.fig]}</div>` : ''}
-            <div class="opts${q.t === 'tf' ? ' two' : ''}">${q.opts.map((o, k) => `<button class="opt" data-k="${k}"><i>${q.t === 'tf' ? (k ? '✗' : '✓') : L[k]}</i><span>${o}</span></button>`).join('')}</div>
+            ${figBox(q)}
+            <div class="ans">${answerHTML(q)}</div>
           </article>
           <div id="fb"></div>
         </main>`;
-      $app.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => check(+b.dataset.k)));
+      bindAnswer($app.querySelector('.card.q'), check);
     }
     function check(k) {
       const q = qs[i], val = q.opts[k], ok = val === q.ans;
       if (ok && !q.bonus) right++;
       record(sub, q, ok);
-      $app.querySelectorAll('.opt').forEach((b) => {
-        b.disabled = true;
-        const v = q.opts[+b.dataset.k];
-        if (v === q.ans) b.classList.add('ok'); else if (+b.dataset.k === k) b.classList.add('no');
-      });
+      lockAnswer($app.querySelector('.card.q'), q, k);
       const last = i + 1 >= qs.length;
       document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">
           <h3>${ok ? '🎉 Chính xác!' : `😅 Chưa đúng. Đáp án: <b>${q.ans}</b>`}</h3>
@@ -315,7 +344,7 @@
     for (const w of shuffle(weak)) {
       const les = lessonOf(sub, w.l); if (!les) continue;
       const alts = les.questions.filter((x) => x.c === w.c);
-      const fresh = alts.filter((x) => x.q !== w.last);
+      const fresh = alts.filter((x) => qid(x) !== w.last);
       for (let k = 0; k < w.need && qs.length < 10; k++) qs.push(build(pick(fresh.length ? fresh : alts), les.id));
     }
     quiz(sub, 'Ôn câu sai', qs, (right, total) => done(sub, right, total, `<p>Còn <b>${weakOf(sid).length}</b> ý cần ôn.</p>`, [
@@ -356,13 +385,17 @@
           <article class="card q">
             ${q.t === 'tf' ? '<span class="chip">Đúng hay sai?</span>' : ''}
             <div class="qt">${q.q}</div>
-            ${q.fig && FIG[q.fig] ? `<div class="fig-box">${FIG[q.fig]}</div>` : ''}
-            <div class="opts${q.t === 'tf' ? ' two' : ''}">${q.opts.map((o, k) => `<button class="opt${answers[cur] === k ? ' sel' : ''}" data-k="${k}"><i>${q.t === 'tf' ? (k ? '✗' : '✓') : L[k]}</i><span>${o}</span></button>`).join('')}</div>
+            ${figBox(q)}
+            <div class="ans">${answerHTML(q, { sel: answers[cur] })}</div>
           </article>
           <div class="acts"><button class="btn ghost" id="pv" ${cur ? '' : 'disabled'}>← Câu trước</button>${cur < qs.length - 1 ? '<button class="btn ghost" id="nx">Câu sau →</button>' : ''}<button class="btn main" id="sb">Nộp bài</button></div>
           <div id="confirm"></div>
         </main>`;
-      $app.querySelectorAll('.opt').forEach((b) => b.addEventListener('click', () => { answers[cur] = +b.dataset.k; if (cur < qs.length - 1) cur++; render(); }));
+      bindAnswer($app.querySelector('.card.q'), (k) => {
+        answers[cur] = k;
+        if (q.t === 'tap') { render(); return; } // câu chạm: hiện chỗ đã chọn, bấm "Câu sau" để đi tiếp
+        if (cur < qs.length - 1) cur++; render();
+      });
       $app.querySelectorAll('.nq').forEach((b) => b.addEventListener('click', () => { cur = +b.dataset.q; render(); }));
       document.getElementById('pv').addEventListener('click', () => { cur--; render(); });
       const nx = document.getElementById('nx'); if (nx) nx.addEventListener('click', () => { cur++; render(); });
@@ -390,7 +423,7 @@
             const a = answers[k], ok = a !== undefined && q.opts[a] === q.ans;
             const les = lessonOf(sub, q.lessonId);
             return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· Bài ${les.no}</small></summary>
-              <div class="qt">${q.q}</div>${q.fig && FIG[q.fig] ? `<div class="fig-box">${FIG[q.fig]}</div>` : ''}
+              <div class="qt">${q.q}</div>${figBox(q)}${q.t === 'tap' ? answerHTML(q, { lock: true, ok: q.opts.indexOf(q.ans), no: a }) : ''}
               <p>Em chọn: <b>${a === undefined ? 'bỏ trống' : q.opts[a]}</b>${ok ? '' : ` · Đáp án: <b>${q.ans}</b>`}</p><p class="ex"><b>Giải thích:</b> ${q.e}</p></details>`;
           }).join('')}
         </main>`;
