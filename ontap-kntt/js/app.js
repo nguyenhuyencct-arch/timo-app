@@ -235,6 +235,7 @@
           ${sec.fig && FIG[sec.fig] ? `<div class="fig-box">${FIG[sec.fig]}</div>` : ''}
           ${sec.explore ? `<div class="fig-box explore">${DV.devSvg(sec.explore, { tap: true, tags: true })}</div><div class="exinfo" id="exinfo">👆 Chạm vào từng bộ phận trên hình để xem tên và tác dụng.</div>` : ''}
           <div class="lbody">${sec.html}</div>
+          ${sec.photos ? `<div class="photos">${sec.photos.map((ph) => `<figure class="photo"><img src="${ph.src}" alt="${ph.cap}" loading="lazy"><figcaption><b>📷 ${ph.cap}</b><small>${ph.by}</small></figcaption></figure>`).join('')}</div>` : ''}
         </article>
         ${q ? `<article class="card q check"><span class="chip">⚡ Kiểm tra nhanh</span>
           <div class="qt">${q.q}</div>

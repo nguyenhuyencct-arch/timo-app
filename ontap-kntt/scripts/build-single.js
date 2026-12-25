@@ -19,4 +19,6 @@ ${scripts.map((src) => `<script>\n${read(src)}\n</script>`).join('\n')}
 `;
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/saoon.html'), out);
+// Ảnh thật (img/) được chép sang dist/img và đăng kèm trang.
+if (fs.existsSync(path.join(root, 'img'))) fs.cpSync(path.join(root, 'img'), path.join(root, 'dist/img'), { recursive: true });
 console.log('Đã tạo dist/saoon.html (' + Math.round(out.length / 1024) + ' KB)');
