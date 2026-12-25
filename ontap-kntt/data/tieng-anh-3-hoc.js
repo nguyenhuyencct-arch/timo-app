@@ -20,7 +20,7 @@
     const st = l.pats.filter((p) => !p[1]);
     LEARN[l.id] = [
       { t: 'Từ vựng', ask: c('tu'), explore: EXPLORE[l.no],
-        html: `<p class="tip">Bấm vào từ tiếng Anh để nghe đọc, rồi đọc to theo nhé!</p>${pairs(l.vocab.map(([en, vi]) => [say(en), vi]))}` },
+        html: `<p class="tip">Bấm vào từ tiếng Anh để nghe đọc, rồi đọc to theo nhé!</p><div class="vcards">${l.vocab.map(([en, vi, pic]) => `<div class="vcard"><span class="em${/^\d+$/.test(pic || '') ? ' num' : ''}" aria-hidden="true">${pic || '🔤'}</span>${say(en)}<small>${vi}</small></div>`).join('')}</div>` },
       { t: 'Mẫu câu', ask: qa.length ? c('cau') : c('np'),
         html: `${qa.length ? `<div class="pairs">${qa.map(([q, a, vq, va]) => `<div><b>${say(q)}</b><span>${vq}</span></div><div><b>${say(a)}</b><span>${va}</span></div>`).join('')}</div>` : ''}
           ${st.length ? pairs(st.map(([s, , v]) => [say(s), v])) : ''}` },

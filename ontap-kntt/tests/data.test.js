@@ -47,7 +47,7 @@ for (const cfg of SUBJECTS) {
       const tag = `${l.id} "${q.q.slice(0, 40)}"`;
       assert.ok(q.c && q.q && q.e, tag + ': thiếu c/q/e');
       assert.ok(!/<(?!\/?(b|i|br)\b)[^>]*>/.test(q.q + q.e + (q.o || []).join('')), tag + ': có thẻ HTML lạ');
-      const id = q.q + '|' + (q.fig || '') + '|' + (q.part !== undefined ? q.part : '');
+      const id = q.q + '|' + (q.fig || q.pic || '') + '|' + (q.part !== undefined ? q.part : '');
       assert.ok(!seen.has(id), tag + ': trùng đề'); seen.add(id);
       if (q.t === 'mcq') {
         assert.strictEqual(q.o.length, 4, tag + ': cần 4 lựa chọn');

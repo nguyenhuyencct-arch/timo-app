@@ -40,9 +40,9 @@
     return { ...q, lessonId, opts: shuffle(q.o, rnd), ans: q.o[0] };
   }
   /** Mã nhận diện câu hỏi (cùng đề nhưng khác hình vẫn là câu khác). */
-  const qid = (q) => q.q + '|' + (q.fig || '') + '|' + (q.part !== undefined ? q.part : '');
+  const qid = (q) => q.q + '|' + (q.fig || q.pic || '') + '|' + (q.part !== undefined ? q.part : '');
   /** Hình kèm đề (không dùng cho câu chạm). */
-  const figBox = (q, skip) => (q.fig && q.fig !== skip && DV.figOf(q.fig) ? `<div class="fig-box">${DV.figOf(q.fig)}</div>` : '');
+  const figBox = (q, skip) => (q.fig && q.fig !== skip && DV.figOf(q.fig) ? `<div class="fig-box">${DV.figOf(q.fig)}</div>` : q.pic ? `<div class="pic-box" aria-hidden="true">${q.pic}</div>` : '');
   /** Vùng trả lời: các lựa chọn, hoặc hình để chạm. st: { sel, ok, no } */
   function answerHTML(q, st = {}) {
     if (q.t === 'tap') {
@@ -50,7 +50,7 @@
       if (st.ok !== undefined) { o.ok = st.ok; if (st.no !== st.ok) o.no = st.no; }
       return `<div class="fig-box tapbox">${DV.devSvg(q.dev, o)}</div>${st.lock ? '' : '<p class="taphint">👆 Chạm vào bộ phận trên hình</p>'}`;
     }
-    return `<div class="opts${q.t === 'tf' ? ' two' : ''}">${q.opts.map((o, k) => `<button class="opt${st.sel === k ? ' sel' : ''}${st.ok === k ? ' ok' : ''}${st.no === k && st.no !== st.ok ? ' no' : ''}" data-k="${k}" ${st.lock ? 'disabled' : ''}><i>${q.t === 'tf' ? (k ? '✗' : '✓') : L[k]}</i><span>${o}</span></button>`).join('')}</div>`;
+    return `<div class="opts${q.t === 'tf' ? ' two' : ''}${q.picOpts ? ' pics' : ''}">${q.opts.map((o, k) => `<button class="opt${st.sel === k ? ' sel' : ''}${st.ok === k ? ' ok' : ''}${st.no === k && st.no !== st.ok ? ' no' : ''}" data-k="${k}" ${st.lock ? 'disabled' : ''}><i>${q.t === 'tf' ? (k ? '✗' : '✓') : L[k]}</i><span>${o}</span></button>`).join('')}</div>`;
   }
   /** Gắn sự kiện chọn đáp án trong vùng box. */
   function bindAnswer(box, fn) {

@@ -116,6 +116,31 @@
   ];
   const partOf = (no) => Math.ceil(no / 5);
 
+  // Hình minh hoạ (emoji hoặc chữ số) cho từ vựng; từ khó vẽ (This, Many, Some…) để trống.
+  const PIC = {
+    Hello: '🙋', Hi: '😃', Goodbye: '👋', 'Thank you': '🙏', Fine: '😊', "I'm": '🧒',
+    Name: '📛', Six: '6', Seven: '7', Eight: '8', Nine: '9', Ten: '10', 'Birthday cake': '🎂',
+    Friend: '👫', This: '👇', That: '👉', Teacher: '🧑‍🏫', Mr: '👨', Ms: '👩',
+    Face: '🙂', Hand: '✋', Ear: '👂', Eye: '👁️', Nose: '👃', Mouth: '👄', Hair: '💇', Touch: '👆', Open: '😮',
+    Hobby: '⭐', Singing: '🎤', Dancing: '💃', Drawing: '✏️', Swimming: '🏊', Running: '🏃', Painting: '🎨', Walking: '🚶', Cooking: '🍳',
+    School: '🏫', Classroom: '🧑‍🎓', Library: '📚', Playground: '🤸', 'Computer room': '💻', 'Art room': '🖌️', 'Music room': '🎵', Gym: '🏋️',
+    'Open your book': '📖', 'Close your book': '📕', 'Stand up': '🧍', 'Sit down': '🪑', 'Go out': '🚪', 'Speak Vietnamese': '🗣️', Please: '🙏',
+    Pen: '🖊️', Ruler: '📏', Book: '📘', 'School bag': '🎒', Pencil: '✏️', 'Pencil case': '👝', Notebook: '📓',
+    Colour: '🌈', Red: '🔴', Blue: '🔵', Yellow: '🟡', Green: '🟢', Orange: '🟠', Brown: '🟤', White: '⚪', Black: '⚫',
+    'Break time': '🔔', 'Play chess': '♟️', 'Play volleyball': '🏐', 'Play basketball': '🏀', 'Play badminton': '🏸', 'Play word puzzles': '🧩', 'Chat with my friends': '💬', 'Play football': '⚽', 'Play table tennis': '🏓',
+    Family: '👨‍👩‍👧', Father: '👨', Mother: '👩', Sister: '👧', Brother: '👦', Eleven: '11', Twelve: '12', Fourteen: '14', Eighteen: '18', Nineteen: '19',
+    Job: '💼', Doctor: '🩺', Driver: '🚕', Worker: '👷', Cook: '🧑‍🍳', Farmer: '🧑‍🌾', Singer: '🧑‍🎤', Nurse: '👩‍⚕️',
+    House: '🏠', 'Living room': '🛋️', Bedroom: '🛏️', Kitchen: '🍽️', Bathroom: '🛁', Chair: '🪑', Lamp: '💡',
+    Bed: '🛏️', Door: '🚪', Window: '🪟', Big: '🐘', Small: '🐭', New: '✨', Old: '🏚️',
+    Beans: '🫘', Fish: '🐟', Meat: '🥩', Chicken: '🍗', Eggs: '🥚', Juice: '🧃', Milk: '🥛', Water: '💧',
+    Pet: '🐾', Bird: '🐦', Parrot: '🦜', Rabbit: '🐰', Cat: '🐱', Dog: '🐶',
+    Toy: '🪀', Car: '🚗', Kite: '🪁', Train: '🚂', Plane: '✈️', Truck: '🚚', Bus: '🚌', Ship: '🚢', 'Teddy bear': '🧸',
+    Writing: '✍️', Reading: '📖', 'Playing basketball': '⛹️', 'Drawing a picture': '🖼️', 'Watching TV': '📺', 'Listening to music': '🎧',
+    Outdoor: '🌳', Park: '🏞️', Skating: '🛼', Cycling: '🚴', 'Flying a kite': '🪁',
+    Zoo: '🎪', Tiger: '🐯', Horse: '🐴', Monkey: '🐒', Peacock: '🦚', Elephant: '🐘', Count: '🔢', Climb: '🧗',
+  };
+  UNITS.forEach((u) => { u.vocab = u.vocab.map(([en, vi]) => (PIC[en] ? [en, vi, PIC[en]] : [en, vi])); });
+
   // ---- Sinh câu hỏi ----
   const ALL_VOCAB = UNITS.flatMap((u) => u.vocab);
   const ANSWERS = UNITS.flatMap((u) => u.pats.filter((p) => p[1]).map((p) => ({ no: u.no, a: p[1] })));
@@ -131,7 +156,7 @@
   const first = (s) => s.split(/[\s,.]/)[0];
   const yn = (s) => /^(Yes|No)\b/.test(s);
   const seen = new Set();
-  const add = (list, q) => { if (!seen.has(q.q)) { seen.add(q.q); list.push(q); } };
+  const add = (list, q) => { const k = q.q + '|' + (q.pic || ''); if (!seen.has(k)) { seen.add(k); list.push(q); } };
 
   const LESSONS = UNITS.map((u, ui) => {
     const qs = [];
@@ -140,6 +165,16 @@
       const others = rot(u.vocab, i + 1);
       add(qs, { c: c('tu'), t: 'mcq', q: `<b>${en}</b> nghĩa là gì?`, o: pick(vi, [others, ALL_VOCAB], (x) => x[1]), e: `${en} = ${vi.toLowerCase()}.` });
       add(qs, { c: c('tu'), t: 'mcq', q: `"<b>${vi}</b>" trong tiếng Anh là gì?`, o: pick(en, [rot(others, 1), ALL_VOCAB], (x) => x[0]), e: `${vi} = ${en}.` });
+    });
+    // Câu hỏi nhìn hình
+    const withPic = u.vocab.filter((v) => v[2]);
+    withPic.forEach(([en, vi, pic], i) => {
+      const others = rot(u.vocab, u.vocab.findIndex((v) => v[0] === en) + 1);
+      add(qs, { c: c('hinh'), t: 'mcq', q: 'Hình này là từ nào?', pic, o: pick(en, [others.filter((v) => v[2]), others, ALL_VOCAB], (x) => x[0]), e: `${pic} = ${en} (${vi.toLowerCase()}).` });
+      if (withPic.length >= 4) {
+        const op = pick(pic, [rot(withPic, i + 1)], (x) => x[2]);
+        if (op.length === 4) add(qs, { c: c('hinh'), t: 'mcq', q: `Chọn hình đúng với từ <b>${en}</b>`, picOpts: true, o: op, e: `${en} = ${vi.toLowerCase()} ${pic}` });
+      }
     });
     u.pats.filter((p) => p[1]).forEach(([q, a, , va], i) => {
       const pool = rot(ANSWERS, (ui * 3 + i * 7) % ANSWERS.length).filter((x) => x.no !== u.no && first(x.a) !== first(a) && !(yn(a) && yn(x.a)));
