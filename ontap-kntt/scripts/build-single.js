@@ -9,7 +9,7 @@ const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) 
 const out = `<!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SaoÔn – Ôn bài lớp 3 Kết nối tri thức</title>
-<meta name="claude:search" content="App ôn tập cho học sinh lớp 3 theo sách Kết nối tri thức, có môn Công nghệ 3 và Tin học 3. Bé chọn bài, đọc kiến thức cần nhớ, làm câu hỏi trắc nghiệm có giải thích, ôn lại câu sai và làm bài kiểm tra chấm điểm 10. Giao diện xanh dương với sao thưởng, hình minh họa đèn học, quạt điện, máy tính, chuột, bàn phím.">
+<meta name="claude:search" content="App ôn tập cho học sinh lớp 3 theo sách Kết nối tri thức, có môn Công nghệ 3, Tin học 3 và Tự nhiên và Xã hội 3. Bé chọn bài, đọc kiến thức cần nhớ, làm câu hỏi trắc nghiệm có giải thích, ôn lại câu sai và làm bài kiểm tra chấm điểm 10. Giao diện xanh dương với sao thưởng, hình minh họa đèn học, quạt điện, máy tính, chuột, bàn phím, cây xanh, cơ quan tiêu hoá, quả địa cầu.">
 <style>
 ${read('css/app.css')}
 </style></head><body>

@@ -91,6 +91,94 @@
     ], order: [0, 1, 2] },
     kb: { name: 'bàn phím', w: 346, h: 186, extra: ['Hàng phím chức năng', 'Hàng phím mũi tên'], deco: '<rect x="4" y="6" width="306" height="174" rx="10" fill="#4e5d7e"/>', parts: [] },
   };
+  // ----- Tự nhiên và Xã hội 3 -----
+  const BODY = '<circle cx="120" cy="46" r="32" fill="#ffe1c7" stroke="#e8b48f" stroke-width="2"/><rect x="106" y="76" width="28" height="26" fill="#ffe1c7"/>'
+    + '<path d="M70 100 Q58 100 56 130 L54 272 Q54 294 80 294 L160 294 Q186 294 186 272 L184 130 Q182 100 170 100 Z" fill="#ffe1c7" stroke="#e8b48f" stroke-width="2"/>';
+  Object.assign(DEV, {
+    plant: { name: 'cây', w: 250, h: 270, ask: 'có chức năng gì', extra: ['Gân lá', 'Cuống lá'],
+      deco: '<rect x="0" y="196" width="250" height="74" fill="#d9b48a" opacity=".55"/><line x1="0" y1="196" x2="250" y2="196" stroke="#a87b4f" stroke-width="2"/>', parts: [
+      { n: 'Rễ', fn: 'Hút nước, chất khoáng trong đất và giữ cho cây đứng vững', c: 'tv-re', at: [112, 232], tag: [40, 246],
+        svg: '<path d="M120 196 L120 258 M120 214 L96 236 M120 226 L146 250 M120 240 L104 258 M120 206 L144 222" stroke="#8a5a2b" stroke-width="4" fill="none" stroke-linecap="round"/>', hit: R(88, 196, 64, 68) },
+      { n: 'Thân', fn: 'Vận chuyển nước, chất dinh dưỡng và nâng đỡ cây', c: 'tv-than', at: [120, 160], tag: [40, 176],
+        svg: '<path d="M114 196 L116 70 L124 70 L126 196 Z" fill="#9a6a3a"/><path d="M118 130 L74 96 M122 110 L170 82" stroke="#9a6a3a" stroke-width="6" stroke-linecap="round"/>', hit: R(106, 66, 28, 130) },
+      { n: 'Lá', fn: 'Quang hợp, hô hấp và thoát hơi nước', c: 'tv-la', at: [186, 70], tag: [228, 40],
+        svg: '<ellipse cx="66" cy="92" rx="22" ry="11" fill="#4caf50" transform="rotate(-30 66 92)"/><ellipse cx="186" cy="74" rx="24" ry="12" fill="#4caf50" transform="rotate(-20 186 74)"/><ellipse cx="96" cy="48" rx="20" ry="10" fill="#66bb6a" transform="rotate(25 96 48)"/><ellipse cx="150" cy="44" rx="20" ry="10" fill="#66bb6a" transform="rotate(-25 150 44)"/>',
+        hit: `${C(66, 92, 22)}${C(186, 74, 24)}${C(96, 48, 20)}${C(150, 44, 20)}` },
+      { n: 'Hoa', fn: 'Giúp cây tạo quả', c: 'tv-hoa', at: [120, 30], tag: [60, 16],
+        svg: `${[0, 1, 2, 3, 4].map((i) => `<circle cx="${(120 + 10 * Math.cos(i * 1.2566)).toFixed(1)}" cy="${(30 + 10 * Math.sin(i * 1.2566)).toFixed(1)}" r="8" fill="#ff8fb1"/>`).join('')}<circle cx="120" cy="30" r="6" fill="#ffd257"/>`, hit: C(120, 30, 20) },
+      { n: 'Quả', fn: 'Chứa hạt; hạt gặp điều kiện thích hợp sẽ mọc thành cây mới', c: 'tv-qua', at: [168, 104], tag: [228, 120],
+        svg: '<line x1="164" y1="86" x2="166" y2="94" stroke="#6b4a2b" stroke-width="2"/><circle cx="166" cy="106" r="12" fill="#ff9f40"/><circle cx="58" cy="114" r="10" fill="#ff9f40"/><line x1="62" y1="100" x2="60" y2="104" stroke="#6b4a2b" stroke-width="2"/>', hit: `${C(166, 106, 15)}${C(58, 114, 13)}` },
+    ], order: [1, 0, 2, 4, 3] },
+    leaf: { name: 'lá cây', w: 240, h: 200, ask: 'là phần nào', extra: ['Rễ', 'Hoa'], fnExtra: ['Hút nước trong đất'], parts: [
+      { n: 'Phiến lá', fn: 'Phần rộng, dẹt, màu xanh của lá', c: 'la-phien', at: [150, 70], tag: [214, 40],
+        svg: '<path d="M40 100 Q110 10 200 70 Q140 170 40 100 Z" fill="#66bb6a" stroke="#388e3c" stroke-width="2"/>', hit: '<path d="M40 100 Q110 10 200 70 Q140 170 40 100 Z" fill="transparent" pointer-events="all"/>' },
+      { n: 'Gân lá', fn: 'Những đường nổi trên phiến lá, dẫn nước và chất dinh dưỡng', c: 'la-gan', at: [120, 86], tag: [214, 120],
+        svg: '<path d="M40 100 Q120 84 196 72 M80 92 L96 64 M80 92 L102 118 M120 86 L134 52 M120 86 L142 120 M160 78 L170 52 M160 78 L176 104" stroke="#2e7d32" stroke-width="2.5" fill="none"/>', hit: T('M40 100 Q120 84 196 72', 14) },
+      { n: 'Cuống lá', fn: 'Phần gắn lá vào cành, thân cây', c: 'la-cuong', at: [26, 116], tag: [20, 170],
+        svg: '<path d="M42 100 Q26 112 10 140" stroke="#6d8b3a" stroke-width="5" fill="none" stroke-linecap="round"/>', hit: T('M42 100 Q26 112 10 140', 18) },
+    ], order: [0, 1, 2] },
+    digest: { name: 'cơ quan tiêu hoá', w: 240, h: 300, ask: 'có chức năng gì', extra: ['Tim', 'Phổi'], deco: BODY, parts: [
+      { n: 'Miệng', fn: 'Răng nhai, lưỡi đảo, nước bọt làm mềm thức ăn', c: 'th-mieng', at: [124, 62], tag: [206, 30],
+        svg: '<ellipse cx="120" cy="62" rx="10" ry="5" fill="#e0574f"/>', hit: C(120, 62, 12) },
+      { n: 'Thực quản', fn: 'Đưa thức ăn từ miệng xuống dạ dày', c: 'th-thucquan', at: [120, 104], tag: [214, 88],
+        svg: '<path d="M120 68 L120 116 Q120 140 132 150" stroke="#e88b8b" stroke-width="8" fill="none" stroke-linecap="round"/>', hit: T('M120 70 L120 116 Q120 140 132 150', 16) },
+      { n: 'Dạ dày', fn: 'Co bóp, nhào trộn và làm nhuyễn thức ăn', c: 'th-daday', at: [160, 166], tag: [216, 146],
+        svg: '<path d="M128 146 Q162 132 170 160 Q172 190 140 190 Q120 190 124 174 Q140 176 142 166 Q138 156 128 156 Z" fill="#f2a3a3" stroke="#d46a6a" stroke-width="1.5"/>', hit: R(122, 136, 52, 56) },
+      { n: 'Ruột non', fn: 'Tiêu hoá tiếp thức ăn và hấp thụ chất dinh dưỡng vào máu', c: 'th-ruotnon', at: [142, 236], tag: [216, 240],
+        svg: '<path d="M104 214 h36 q8 0 8 8 t-8 8 h-36 q-8 0 -8 8 t8 8 h36 q8 0 8 8 t-8 8 h-30" stroke="#f6c28b" stroke-width="7" fill="none" stroke-linecap="round"/>', hit: R(94, 208, 58, 56) },
+      { n: 'Ruột già', fn: 'Hấp thụ nước, tạo thành phân (chất bã)', c: 'th-ruotgia', at: [158, 210], tag: [216, 194],
+        svg: '<path d="M84 262 L84 206 Q84 196 96 196 L148 196 Q160 196 160 206 L160 256 Q158 272 124 274 L120 280" stroke="#d98c5f" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', hit: T('M84 262 L84 206 Q84 196 96 196 L148 196 Q160 196 160 206 L160 256 Q158 272 124 274', 14) },
+      { n: 'Hậu môn', fn: 'Thải phân ra ngoài cơ thể', c: 'th-haumon', at: [120, 286], tag: [216, 286],
+        svg: '<circle cx="120" cy="286" r="5" fill="#8b4a2b"/>', hit: C(120, 286, 10) },
+      { n: 'Gan', fn: 'Tiết ra dịch mật giúp tiêu hoá thức ăn', c: 'th-gan', at: [84, 160], tag: [24, 140],
+        svg: '<path d="M64 150 Q96 134 130 146 L126 160 Q100 180 70 176 Q58 166 64 150 Z" fill="#b5651d"/>', hit: R(58, 138, 62, 40) },
+    ], order: [6, 2, 4, 3, 1, 0, 5] },
+    circ: { name: 'cơ quan tuần hoàn', w: 240, h: 300, ask: 'có chức năng gì', extra: ['Dạ dày', 'Não'], deco: BODY, parts: [
+      { n: 'Tim', fn: 'Co bóp, đẩy máu đi khắp cơ thể', c: 'tu-tim', at: [128, 146], tag: [214, 136],
+        svg: '<path d="M128 166 C 104 150, 106 128, 120 128 C 126 128, 128 134, 128 136 C 128 134, 130 128, 136 128 C 150 128, 152 150, 128 166 Z" fill="#e53935"/>', hit: C(128, 146, 20) },
+      { n: 'Động mạch', fn: 'Đưa máu từ tim đến các cơ quan của cơ thể', c: 'tu-dongmach', at: [146, 220], tag: [214, 200],
+        svg: '<path d="M132 132 L132 66 M134 160 L150 270 M138 140 L176 200 M130 150 L80 200" stroke="#e53935" stroke-width="4" fill="none" stroke-linecap="round"/>', hit: T('M132 132 L132 66 M134 160 L150 270 M138 140 L176 200', 12) },
+      { n: 'Tĩnh mạch', fn: 'Đưa máu từ các cơ quan của cơ thể về tim', c: 'tu-tinhmach', at: [100, 236], tag: [26, 236],
+        svg: '<path d="M122 130 L122 66 M122 160 L100 270 M118 142 L66 196 M126 152 L170 210" stroke="#1e63d6" stroke-width="4" fill="none" stroke-linecap="round"/>', hit: T('M122 130 L122 66 M122 160 L100 270 M118 142 L66 196', 12) },
+      { n: 'Mao mạch', fn: 'Mạch máu rất nhỏ, nối động mạch với tĩnh mạch', c: 'tu-maomach', at: [126, 278], tag: [214, 282],
+        svg: '<path d="M100 270 Q112 286 126 276 Q138 266 150 270 M100 270 Q118 262 128 280 Q136 290 150 270 M122 66 Q127 54 132 66" stroke="#8e44ad" stroke-width="1.8" fill="none"/>', hit: R(96, 262, 58, 30) },
+    ], order: [1, 2, 3, 0] },
+    nerve: { name: 'cơ quan thần kinh', w: 240, h: 300, ask: 'có chức năng gì', extra: ['Tim', 'Dạ dày'], deco: BODY, parts: [
+      { n: 'Não', fn: 'Điều khiển mọi suy nghĩ, cảm xúc và hoạt động của cơ thể', c: 'tk-nao', at: [130, 36], tag: [206, 26],
+        svg: '<ellipse cx="120" cy="38" rx="25" ry="18" fill="#f7a8c4" stroke="#d46a95" stroke-width="1.5"/><path d="M104 34 q6 -8 12 0 t12 0 t12 0 M106 44 q6 -6 12 0 t12 0" stroke="#d46a95" stroke-width="1.5" fill="none"/>', hit: C(120, 38, 26) },
+      { n: 'Tuỷ sống', fn: 'Nằm trong cột sống, điều khiển các phản xạ như rụt tay khi chạm vật nóng', c: 'tk-tuy', at: [120, 150], tag: [214, 120],
+        svg: '<line x1="120" y1="58" x2="120" y2="226" stroke="#f0b400" stroke-width="7" stroke-linecap="round"/>', hit: T('M120 58 L120 226', 16) },
+      { n: 'Dây thần kinh', fn: 'Dẫn truyền thông tin giữa não, tuỷ sống và các bộ phận của cơ thể', c: 'tk-day', at: [80, 172], tag: [24, 160],
+        svg: '<path d="M120 110 L64 150 M120 110 L176 150 M120 150 L70 196 M120 150 L170 196 M120 200 L86 280 M120 200 L154 280 M120 226 L110 286 M120 226 L130 286 M64 150 L58 176 M176 150 L182 176" stroke="#f6d36b" stroke-width="2.5" fill="none" stroke-linecap="round"/>', hit: T('M120 110 L64 150 M120 150 L70 196 M120 200 L86 280 M120 110 L176 150 M120 150 L170 196 M120 200 L154 280', 12) },
+    ], order: [2, 1, 0] },
+  });
+  // Quả địa cầu: cực, xích đạo, bán cầu; và các đới khí hậu
+  (function () {
+    const cx = 110, cy = 120, r = 90;
+    const hw = (y) => Math.sqrt(Math.max(0, r * r - (y - cy) * (y - cy)));
+    const band = (y1, y2) => `M${(cx - hw(y1)).toFixed(1)} ${y1} L${(cx + hw(y1)).toFixed(1)} ${y1} A${r} ${r} 0 0 1 ${(cx + hw(y2)).toFixed(1)} ${y2} L${(cx - hw(y2)).toFixed(1)} ${y2} A${r} ${r} 0 0 1 ${(cx - hw(y1)).toFixed(1)} ${y1} Z`;
+    const capTop = (y) => `M${(cx - hw(y)).toFixed(1)} ${y} A${r} ${r} 0 0 1 ${(cx + hw(y)).toFixed(1)} ${y} Z`;
+    const capBot = (y) => `M${(cx + hw(y)).toFixed(1)} ${y} A${r} ${r} 0 0 1 ${(cx - hw(y)).toFixed(1)} ${y} Z`;
+    const P = (d, fill) => `<path d="${d}" fill="${fill}"/>`;
+    const H = (d) => `<path d="${d}" fill="transparent" pointer-events="all"/>`;
+    const ring = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#2f4f8f" stroke-width="2"/>`;
+    DEV.globe = { name: 'quả địa cầu', label: 'Phần', w: 250, h: 240, ask: 'có đặc điểm gì', extra: ['Đới lạnh', 'Đới nóng'], fnExtra: ['Nơi có nhiều núi lửa nhất'], parts: [
+      { n: 'Bán cầu Bắc', fn: 'Nửa Trái Đất phía trên (phía bắc) đường Xích đạo', c: 'td-bancau', at: [70, 80], tag: [16, 40], svg: P(capTop(cy), '#a8d4ff'), hit: H(capTop(cy)) },
+      { n: 'Bán cầu Nam', fn: 'Nửa Trái Đất phía dưới (phía nam) đường Xích đạo', c: 'td-bancau', at: [70, 164], tag: [16, 204], svg: P(capBot(cy), '#cfe6ff'), hit: H(capBot(cy)) },
+      { n: 'Đường Xích đạo', fn: 'Đường tưởng tượng chia Trái Đất thành bán cầu Bắc và bán cầu Nam', c: 'td-xichdao', at: [180, 120], tag: [236, 120], svg: `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#e53935" stroke-width="3" stroke-dasharray="7 4"/>`, hit: T(`M${cx - r} ${cy} L${cx + r} ${cy}`, 14) },
+      { n: 'Cực Bắc', fn: 'Điểm ở đầu phía bắc (trên cùng) của Trái Đất', c: 'td-cuc', at: [110, 30], tag: [190, 22], svg: `<line x1="${cx}" y1="18" x2="${cx}" y2="${cy}" stroke="#2f4f8f" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${cx}" cy="30" r="6" fill="#2f4f8f"/>`, hit: C(cx, 30, 12) },
+      { n: 'Cực Nam', fn: 'Điểm ở đầu phía nam (dưới cùng) của Trái Đất', c: 'td-cuc', at: [110, 210], tag: [190, 222], svg: `<line x1="${cx}" y1="${cy}" x2="${cx}" y2="222" stroke="#2f4f8f" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${cx}" cy="210" r="6" fill="#2f4f8f"/>`, hit: C(cx, 210, 12) },
+    ], order: [0, 1, 2, 3, 4] };
+    DEV.globe.deco = '';
+    DEV.globe.after = ring;
+    DEV.zones = { name: 'Trái Đất', label: 'Đới khí hậu', w: 250, h: 240, ask: 'có đặc điểm gì', extra: ['Đường Xích đạo', 'Cực Bắc'], fnExtra: ['Chỉ có ban ngày, không có ban đêm'], parts: [
+      { n: 'Đới nóng', fn: 'Nóng quanh năm (Việt Nam nằm ở đới này)', c: 'kh-nong', at: [150, 110], tag: [236, 120], svg: P(band(88, 152), '#ffb74d'), hit: H(band(88, 152)) },
+      { n: 'Đới ôn hoà', fn: 'Khí hậu ôn hoà, có đủ bốn mùa xuân, hạ, thu, đông', c: 'kh-onhoa', at: [168, 72], tag: [232, 60], svg: P(band(54, 88), '#9ccc65') + P(band(152, 186), '#9ccc65'), hit: H(band(54, 88)) + H(band(152, 186)) },
+      { n: 'Đới lạnh', fn: 'Lạnh quanh năm, chủ yếu là băng tuyết', c: 'kh-lanh', at: [110, 40], tag: [180, 16], svg: P(capTop(54), '#e3f2fd') + P(capBot(186), '#e3f2fd'), hit: H(capTop(54)) + H(capBot(186)) },
+    ], order: [0, 1, 2] };
+    DEV.zones.after = ring + `<line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#e53935" stroke-width="1.5" stroke-dasharray="5 4" pointer-events="none"/>`;
+  })();
+
   // Bàn phím: 5 hàng của khu vực chính
   (function () {
     const rows = [
@@ -132,7 +220,7 @@
       over = `<g class="pointer"><line x1="${p.at[0]}" y1="${p.at[1]}" x2="${p.tag[0]}" y2="${p.tag[1]}" stroke="#ff4d2e" stroke-width="2.5"/><circle cx="${p.at[0]}" cy="${p.at[1]}" r="5" fill="#ff4d2e"/>`
         + `<circle cx="${p.tag[0]}" cy="${p.tag[1]}" r="13" fill="#ff4d2e"/><text x="${p.tag[0]}" y="${p.tag[1] + 6}" font-size="17" font-weight="800" text-anchor="middle" fill="#fff">?</text></g>`;
     }
-    return `<svg viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}" class="${cls}" role="img" aria-label="Hình ${d.name}" xmlns="http://www.w3.org/2000/svg">${d.deco || ''}${parts}${over}</svg>`;
+    return `<svg viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}" class="${cls}" role="img" aria-label="Hình ${d.name}" xmlns="http://www.w3.org/2000/svg">${d.deco || ''}${parts}${d.after ? `<g pointer-events="none">${d.after}</g>` : ''}${over}</svg>`;
   }
 
   /** Ba câu hỏi cho mỗi bộ phận: chỉ vào → tên, chỉ vào → tác dụng, cho tên → chạm. */
@@ -145,8 +233,8 @@
       const names = rot.map((x) => x.n).concat(d.extra || []).slice(0, 3);
       const fns = rot.map((x) => x.fn).concat(d.fnExtra || []).slice(0, 3);
       while (fns.length < 3) fns.push(['Làm mát căn phòng', 'Chiếu sáng khi học bài', 'Bảo quản thực phẩm'][fns.length]);
-      out.push({ c: p.c, t: 'mcq', fig: `${id}@${i}`, q: `Bộ phận của ${d.name} được chỉ bằng dấu <b>?</b> là gì?`, o: [p.n].concat(names), e: `Đó là <b>${lower(p.n)}</b>: ${lower(p.fn)}.` });
-      out.push({ c: p.c, t: 'mcq', fig: `${id}@${i}`, q: `Bộ phận của ${d.name} được chỉ bằng dấu <b>?</b> có tác dụng gì?`, o: [p.fn].concat(fns), e: `Bộ phận được chỉ là <b>${lower(p.n)}</b>: ${lower(p.fn)}.` });
+      out.push({ c: p.c, t: 'mcq', fig: `${id}@${i}`, q: `${d.label || 'Bộ phận'} của ${d.name} được chỉ bằng dấu <b>?</b> là gì?`, o: [p.n].concat(names), e: `Đó là <b>${lower(p.n)}</b>: ${lower(p.fn)}.` });
+      out.push({ c: p.c, t: 'mcq', fig: `${id}@${i}`, q: `${d.label || 'Bộ phận'} của ${d.name} được chỉ bằng dấu <b>?</b> ${d.ask || 'có tác dụng gì'}?`, o: [p.fn].concat(fns), e: `Bộ phận được chỉ là <b>${lower(p.n)}</b>: ${lower(p.fn)}.` });
       out.push({ c: p.c, t: 'tap', dev: id, part: i, q: `Chạm vào <b>${lower(p.n)}</b> của ${d.name} trên hình.`, e: `${p.n}: ${lower(p.fn)}.` });
     });
     return out;
@@ -158,6 +246,13 @@
     radio: devSvg('radio', { tags: true }),
     remote: devSvg('remote', { tags: true }),
     pc: devSvg('pc', { tags: true }),
+    plant: devSvg('plant', { tags: true }),
+    leaf: devSvg('leaf', { tags: true }),
+    digest: devSvg('digest', { tags: true }),
+    circ: devSvg('circ', { tags: true }),
+    nerve: devSvg('nerve', { tags: true }),
+    globe: devSvg('globe', { tags: true }),
+    zones: devSvg('zones', { tags: true }),
     mouse: devSvg('mouse', { tags: true }),
     kb: devSvg('kb', { tags: true }),
     'sign-noentry': S(130, 130, `<circle cx="65" cy="65" r="56" fill="#e2231a" stroke="#fff" stroke-width="5"/><rect x="25" y="55" width="80" height="20" rx="2" fill="#fff"/>`, 'Biển hình tròn nền đỏ, giữa có vạch trắng nằm ngang'),
@@ -202,6 +297,19 @@
     body = `<path d="M26 34 V${10 + 2 * 30 + 11}" stroke="#9db8ea" stroke-width="1.6"/><path d="M60 94 V${10 + 6 * 30 + 11}" stroke="#9db8ea" stroke-width="1.6"/>` + body;
     FIG['folder-tree'] = S(250, 222, body, 'Cây thư mục: ổ D: chứa thư mục Truyen co tich và Truyen tranh; Truyen tranh chứa thư mục Co-nan, Do-re-mon, Trang Quynh và tệp Anh.jpg');
   })();
+
+  // La bàn (Bài 26)
+  FIG.compass = S(200, 200, `<circle cx="100" cy="100" r="86" fill="#fff8e1" stroke="#8a6d3b" stroke-width="5"/><circle cx="100" cy="100" r="70" fill="none" stroke="#d7c59a"/>
+    ${[['B', 100, 40], ['N', 100, 172], ['Đ', 168, 106], ['T', 32, 106]].map(([t, x, y]) => `<text x="${x}" y="${y}" font-size="20" font-weight="800" text-anchor="middle" fill="${t === 'B' ? '#e53935' : '#2f3b55'}">${t}</text>`).join('')}
+    <path d="M100 48 L110 100 L90 100 Z" fill="#e53935"/><path d="M100 152 L110 100 L90 100 Z" fill="#5b6b8f"/><circle cx="100" cy="100" r="6" fill="#2f3b55"/>`, 'La bàn: kim màu đỏ chỉ phương Bắc (B); N là Nam, Đ là Đông, T là Tây');
+  // Xác định phương bằng Mặt Trời (Bài 26)
+  FIG.sunway = S(300, 210, `<circle cx="268" cy="70" r="18" fill="#ffd257"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<line x1="${(268 + 23 * Math.cos(i * 0.785)).toFixed(1)}" y1="${(70 + 23 * Math.sin(i * 0.785)).toFixed(1)}" x2="${(268 + 30 * Math.cos(i * 0.785)).toFixed(1)}" y2="${(70 + 30 * Math.sin(i * 0.785)).toFixed(1)}" stroke="#ffb300" stroke-width="3"/>`).join('')}
+    <circle cx="150" cy="56" r="14" fill="#6b4a2b"/><rect x="138" y="72" width="24" height="54" rx="8" fill="#5b8de0"/><line x1="138" y1="84" x2="82" y2="84" stroke="#5b8de0" stroke-width="8" stroke-linecap="round"/><line x1="162" y1="84" x2="218" y2="84" stroke="#5b8de0" stroke-width="8" stroke-linecap="round"/><line x1="144" y1="126" x2="144" y2="160" stroke="#2f4f8f" stroke-width="7"/><line x1="156" y1="126" x2="156" y2="160" stroke="#2f4f8f" stroke-width="7"/>
+    <text x="298" y="116" font-size="12" font-weight="700" text-anchor="end" fill="currentColor">Mặt Trời mọc</text><text x="298" y="131" font-size="12" text-anchor="end" fill="currentColor">(Đông)</text>
+    <text x="2" y="116" font-size="12" font-weight="700" text-anchor="start" fill="currentColor">Mặt Trời lặn</text><text x="2" y="131" font-size="12" text-anchor="start" fill="currentColor">(Tây)</text>
+    <text x="196" y="72" font-size="11" fill="currentColor">tay phải</text><text x="80" y="72" font-size="11" fill="currentColor">tay trái</text>
+    <text x="150" y="16" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">Trước mặt: Bắc</text><text x="150" y="182" font-size="12" font-weight="700" text-anchor="middle" fill="currentColor">Sau lưng: Nam</text>
+    <text x="150" y="202" font-size="10" text-anchor="middle" fill="currentColor">(bạn nhỏ quay lưng về phía em)</text>`, 'Bạn nhỏ quay lưng về phía em, dang hai tay: tay phải chỉ phương Mặt Trời mọc (Đông), tay trái chỉ phương Mặt Trời lặn (Tây); trước mặt là Bắc, sau lưng là Nam');
 
   /** Lấy hình theo tên; 'lamp@3' = đèn học, chỉ vào bộ phận số 4 (chỉ số 3). */
   const figOf = (name) => { if (!name) return ''; const [id, i] = name.split('@'); return i !== undefined ? devSvg(id, { focus: +i }) : (FIG[name] || ''); };

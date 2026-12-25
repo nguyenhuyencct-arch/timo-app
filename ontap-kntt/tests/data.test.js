@@ -5,6 +5,7 @@ const { FIG, DEV, figOf } = require('../js/figures.js');
 const SUBJECTS = [
   { file: 'cong-nghe-3', lessons: 10, taps: 6 + 8 + 5 + 3 },
   { file: 'tin-hoc-3', lessons: 16, taps: 4 + 3 + 5 },
+  { file: 'tnxh-3', lessons: 24, taps: 3 + 5 + 7 + 4 + 3 + 5 + 3 },
 ];
 
 for (const cfg of SUBJECTS) {

@@ -12,7 +12,7 @@
 
   // Các môn sẽ có sau (chưa có dữ liệu)
   const COMING = [
-    { name: 'Toán', icon: '➗' }, { name: 'Tiếng Việt', icon: '📖' }, { name: 'Tự nhiên và Xã hội', icon: '🌿' },
+    { name: 'Toán', icon: '➗' }, { name: 'Tiếng Việt', icon: '📖' },
     { name: 'Đạo đức', icon: '🤝' }, { name: 'Tiếng Anh', icon: '🔤' },
   ];
 
