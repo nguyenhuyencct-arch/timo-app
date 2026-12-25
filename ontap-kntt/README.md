@@ -23,6 +23,7 @@ Hiện có 2 môn:
 - Tiến độ lưu trên trình duyệt (localStorage).
 
 - **Điểm Vika**: thưởng khi trả lời đúng, sửa câu sai, học xong bài, đạt 3 sao, làm bài kiểm tra và đủ 10 câu mỗi ngày; chuỗi ngày học, 6 cấp. Sai không bị trừ, chỉ trừ khi bấm bừa. Tách biệt với điểm 10 và sao. Mức điểm chỉnh ở đầu `js/points.js`, test ở `tests/points.test.js`.
+- **Góc trò chơi** (`js/games.js`): Lật thẻ (từ tiếng Anh – hình, nhân chia), Nhớ ô sáng, Sudoku 4×4 và 6×6. Mở khi làm đủ 10 câu trong ngày, tối đa 10 phút và 10 điểm Vika mỗi ngày. Test ở `tests/games.test.js`.
 
 ## Cấu trúc
 - `data/cong-nghe-3.js` – bài học, kiến thức cần nhớ, câu hỏi (nhóm theo mã ý kiến thức `c`).

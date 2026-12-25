@@ -182,7 +182,7 @@
           ${row('Trả lời đúng một câu luyện tập', '+' + R.right)}${row('Làm sai, rồi làm đúng câu khác cùng ý', '+' + R.redo)}
           ${row('Ôn xong một ý từng làm sai', '+' + R.clear)}${row('Đọc và học xong một bài lần đầu', '+' + R.learn)}
           ${row('Đạt 3 sao một bài lần đầu', '+' + R.star3)}${row('Bài kiểm tra ' + TEST_LEN + ' câu', 'điểm × ' + R.testX)}
-          ${row('Đề định kì (phần trắc nghiệm)', 'điểm × ' + R.examX)}${row('Làm đủ ' + R.dailyGoal + ' câu trong ngày', '+' + R.daily)}</ul></section>
+          ${row('Đề định kì (phần trắc nghiệm)', 'điểm × ' + R.examX)}${row('Làm đủ ' + R.dailyGoal + ' câu trong ngày', '+' + R.daily)}${row('Chơi trò chơi (mở sau khi đủ ' + R.dailyGoal + ' câu)', 'tối đa ' + R.gamePts)}</ul></section>
         <section class="card"><h2>🧭 Em cần nhớ</h2><ul class="sum">
           <li>Trả lời sai <b>không bị trừ điểm</b>. Đọc giải thích rồi thử câu khác nhé.</li>
           <li>Bấm bừa sai ${R.rushRun} câu liền thì bị trừ ${R.rushFine} điểm và nghỉ ${R.rushWait} giây.</li>
@@ -194,8 +194,13 @@
       </main>`;
   }
 
+  // ---------- Góc trò chơi (js/games.js) ----------
+  const GM = window.ONTAP_GAMES.mount({ $app, head: (...a) => head(...a), store, points, award, PT, speak: (t) => speak(t),
+    // Thẻ tiếng Anh: từ có hình trong môn Tiếng Anh
+    english: () => SUBJECTS.flatMap((s) => s.lessons).flatMap((l) => l.vocab || []).filter((v) => v[2]).map((v) => [v[0], v[2]]) });
+
   // ---------- Điều hướng ----------
-  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro, pointsInfo })[screen](...args); }
+  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro, pointsInfo, games: GM.games, play: GM.play })[screen](...args); }
   // Nút 🔊 đọc tiếng Anh bằng giọng đọc có sẵn của trình duyệt (không cần mạng)
   function speak(text) {
     const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return false;
@@ -238,6 +243,7 @@
           ${SRV ? `<p class="who">👋 Chào <b>${String(SRV.name).replace(/[<>&"]/g, '')}</b> · kết quả được lưu vào tài khoản ${SRV.provider} · <a href="/logout">Đăng xuất</a></p>` : ''}
         </section>
         ${pointsCard()}
+        ${GM.card()}
         <div class="subjects">
           ${SUBJECTS.map((s) => {
             const p = progOf(s.id), done = s.lessons.filter((l) => p[l.id] > 0).length;

@@ -19,6 +19,9 @@
     rushFine: 5,
     rushWait: 10,    // số giây phải nghỉ
     readMs: 4000,    // thời gian đọc tối thiểu trung bình mỗi mục để nhận điểm học bài
+    gameMin: 10,     // số phút chơi trò chơi mỗi ngày (mở khi đủ dailyGoal câu)
+    gamePts: 10,     // điểm tối đa mỗi ngày từ trò chơi
+    gamePairs: 3, gameLight: 1, gameSudoku4: 3, gameSudoku6: 5,
   };
   const LEVELS = [[0, 'Tập Sự', '🌱'], [200, 'Chăm Chỉ', '🐝'], [600, 'Vững Vàng', '🌳'], [1500, 'Giỏi Giang', '🎖️'], [3000, 'Xuất Sắc', '🏆'], [6000, 'Siêu Sao', '🌟']];
 
@@ -54,6 +57,11 @@
   /** Xoá một ý khỏi danh sách câu sai: mỗi ý chỉ thưởng một lần mỗi ngày. */
   function clear(s, key) { if (s.day.clears[key]) return 0; s.day.clears[key] = 1; return RULES.clear; }
 
+  /** Trò chơi: điểm có trần mỗi ngày; thời gian chơi trừ dần trong ngày. */
+  function game(s, n) { const g = Math.min(n, RULES.gamePts - (s.day.gp || 0)); s.day.gp = (s.day.gp || 0) + g; return g; }
+  const gameLeft = (s) => Math.max(0, RULES.gameMin * 60000 - (s.day.gm || 0));
+  function gameSpend(s, ms) { s.day.gm = (s.day.gm || 0) + ms; }
+
   /** Những ngày nghỉ xen giữa có được bỏ qua không: mỗi tuần được nghỉ 1 ngày. Trả về tuần đã dùng ngày nghỉ, hoặc null nếu đứt chuỗi. */
   function bridge(st, today) {
     let rest = st.rest;
@@ -75,6 +83,6 @@
   /** Chuỗi đang hiển thị: 0 nếu đã đứt. */
   const streakNow = (s) => (s.streak.n && (s.day.d <= s.streak.last || bridge(s.streak, s.day.d) !== null) ? s.streak.n : 0);
 
-  const api = { RULES, LEVELS, dayNo, weekNo, open, add, levelOf, play, scaled, once, clear, answered, streakNow };
+  const api = { RULES, LEVELS, dayNo, weekNo, open, add, levelOf, play, scaled, once, clear, game, gameLeft, gameSpend, answered, streakNow };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ONTAP_POINTS = api;
 })(typeof window !== 'undefined' ? window : globalThis);
