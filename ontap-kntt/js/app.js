@@ -12,7 +12,6 @@
 
   // Các môn sẽ có sau (chưa có dữ liệu)
   const COMING = [
-    { name: 'Tiếng Việt', icon: '📖' },
   ];
 
   // ---------- Lưu trữ ----------
