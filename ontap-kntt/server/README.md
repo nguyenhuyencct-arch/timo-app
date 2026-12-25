@@ -27,6 +27,19 @@ Ghi lại **Client ID** và **Client Secret** để điền vào `server/.env`. 
 
 > ⚠️ Không dùng cổng OAuth của plugin Novamira trên vnskills.edu.vn: cổng đó cấp quyền quản trị (`full_access`).
 
+## Cài nhanh bằng một lệnh
+
+SSH vào VPS rồi chạy:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/nguyenhuyencct-arch/timo-app/claude/on-tap-kntt-lop3/ontap-kntt/server/install-vps.sh -o install-vps.sh
+sudo bash install-vps.sh
+```
+
+Script tự cài nginx, certbot, Node.js 20, tải mã nguồn, build app, tạo dịch vụ `saoon`, cấu hình nginx và lấy chứng chỉ HTTPS. Script hỏi Client ID, Client Secret (gõ không hiện ra màn hình) và email gia hạn chứng chỉ. Chạy lại script là cập nhật app, cấu hình cũ được giữ nguyên. Đổi tên miền: `sudo DOMAIN=ten-mien-khac.vn bash install-vps.sh`.
+
+Các bước bên dưới là cách làm thủ công, tương đương với script.
+
 ## Bước 2. Cài lên VPS (Ubuntu)
 
 ```bash
