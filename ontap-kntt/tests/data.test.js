@@ -35,6 +35,7 @@ for (const cfg of SUBJECTS) {
     for (const sc of secs) {
       assert.ok(sc.t && sc.html, l.id + ': mục học thiếu tên/nội dung');
       if (sc.fig) assert.ok(FIG[sc.fig], l.id + ': thiếu hình ' + sc.fig);
+      for (const ph of sc.photos || []) assert.ok(ph.cap && ph.by && require('fs').existsSync(require('path').join(__dirname, '..', ph.src)), l.id + ': thiếu ảnh ' + ph.src);
       if (sc.explore) assert.ok(DEV[sc.explore], l.id + ': thiếu thiết bị ' + sc.explore);
       assert.ok(sc.ask && l.questions.some((q) => q.c === sc.ask), l.id + ': mục "' + sc.t + '" có ask không khớp câu hỏi nào: ' + sc.ask);
     }

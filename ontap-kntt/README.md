@@ -4,7 +4,7 @@ App ôn tập (web một trang, không cần cài đặt) cho học sinh lớp 3
 Hiện có 2 môn:
 - **Công nghệ 3**: 10 bài, 325 câu hỏi (61 câu định nghĩa, khái niệm; 66 câu chỉ vào bộ phận trên hình).
 - **Tin học 3**: 16 bài theo 6 chủ đề, 307 câu hỏi (65 câu khái niệm; 36 câu chỉ vào bộ phận của máy tính, chuột, bàn phím), 4 đề định kì, 34 câu tự luận.
-- **Tự nhiên và Xã hội 3**: 24 bài theo 6 chủ đề (bài ôn tập dùng chức năng kiểm tra chủ đề), 463 câu hỏi (khái niệm; chỉ vào bộ phận của cây, lá, cơ quan tiêu hoá, tuần hoàn, thần kinh, quả địa cầu, đới khí hậu), 4 đề định kì, 41 câu tự luận.
+- **Tự nhiên và Xã hội 3**: 24 bài theo 6 chủ đề (bài ôn tập dùng chức năng kiểm tra chủ đề), 10 ảnh thật từ Wikimedia Commons (ghi rõ tác giả, giấy phép), 463 câu hỏi (khái niệm; chỉ vào bộ phận của cây, lá, cơ quan tiêu hoá, tuần hoàn, thần kinh, quả địa cầu, đới khí hậu), 4 đề định kì, 41 câu tự luận.
 
 ## Có gì
 - **Danh sách bài** chia theo Phần 1 (Công nghệ và đời sống) và Phần 2 (Thủ công kĩ thuật), có sao cho từng bài.

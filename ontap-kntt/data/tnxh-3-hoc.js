@@ -83,6 +83,7 @@
 
     'xh3-b9': [
       { t: 'Các hoạt động sản xuất nông nghiệp', ask: 'nn-hoatdong',
+        photos: [{ src: 'img/tnxh/bacthang.jpg', cap: 'Ruộng lúa ở Hà Giang: hoạt động trồng trọt', by: 'Ảnh: Benjamin Smith, CC BY-SA 4.0, Wikimedia Commons' }],
         html: `${pairs([['🌾 Trồng trọt', 'Trồng lúa, rau, hoa, cây ăn quả.'], ['🐖 Chăn nuôi', 'Nuôi lợn, gà, bò, vịt.'], ['🌲 Trồng rừng', 'Trồng và chăm sóc rừng.'], ['🐟 Thuỷ sản', 'Nuôi trồng, đánh bắt tôm, cá.']])}` },
       { t: 'Sản phẩm nông nghiệp', ask: 'nn-sanpham',
         html: `<p>Lúa gạo, ngô, khoai, rau, quả (trồng trọt); thịt, trứng, sữa (chăn nuôi); gỗ (trồng rừng); tôm, cá (thuỷ sản).</p>` },
@@ -94,9 +95,11 @@
 
     'xh3-b10': [
       { t: 'Sản xuất thủ công', ask: 'tc-thucong',
+        photos: [{ src: 'img/tnxh/maytre.jpg', cap: 'Người thợ đan rổ, rá bằng tre: sản xuất thủ công', by: 'Ảnh: P. Hughes, CC BY 4.0, Wikimedia Commons' }],
         html: `<p>Làm chủ yếu <b>bằng tay</b> với dụng cụ đơn giản.</p>
           ${list('pts', ['Làm gốm: chum, bát, lọ hoa.', 'Mây tre đan: rổ, rá, giỏ.', 'Dệt vải, thêu, làm nón lá.', 'Vẽ tranh Đông Hồ.'])}` },
       { t: 'Sản xuất công nghiệp', ask: 'tc-congnghiep',
+        photos: [{ src: 'img/tnxh/detmay.jpg', cap: 'Công nhân may quần áo bằng máy trong nhà máy: sản xuất công nghiệp', by: 'Ảnh: Eiali, CC BY-SA 4.0, Wikimedia Commons' }],
         html: `<p>Làm <b>bằng máy móc</b> trong nhà máy, xí nghiệp.</p>
           ${list('pts', ['Chế biến nông sản (tôm đông lạnh, sữa).', 'Sản xuất vật liệu xây dựng (sắt thép, xi măng).', 'May mặc.', 'Khai thác khoáng sản (than, dầu mỏ).'])}` },
       { t: 'Ích lợi', ask: 'tc-loiich',
@@ -112,6 +115,7 @@
       { t: 'Văn Miếu – Quốc Tử Giám', ask: 'dt-gioithieu',
         html: `<p>Ở Hà Nội, là nơi thờ Khổng Tử và là trường đại học đầu tiên của nước ta, ghi danh những người đỗ đạt trên bia tiến sĩ.</p>` },
       { t: 'Vịnh Hạ Long', ask: 'dt-halong',
+        photos: [{ src: 'img/tnxh/halong.jpg', cap: 'Vịnh Hạ Long (Quảng Ninh) với những hòn đảo đá vôi', by: 'Ảnh: Balon Greyjoy, CC0, Wikimedia Commons' }],
         html: `<p>Ở Quảng Ninh, có hàng nghìn hòn đảo lớn nhỏ, nhiều hang động đẹp, nước biển xanh.</p>` },
       { t: 'Ứng xử khi tham quan', ask: 'dt-unxu',
         html: `${list('do', ['Ăn mặc lịch sự, giữ trật tự.', 'Lắng nghe hướng dẫn viên.', 'Bỏ rác đúng nơi, phân loại rác.'])}
@@ -120,6 +124,7 @@
 
     'xh3-b13': [
       { t: 'Rễ cọc và rễ chùm', ask: 'tv-recoc',
+        photos: [{ src: 'img/tnxh/tapfib.jpg', cap: 'Trái: rễ cọc (có rễ cái to). Phải: rễ chùm (nhiều rễ con mọc đều)', by: 'Ảnh: Cassandra Gonzales, CC BY-SA 4.0, Wikimedia Commons' }, { src: 'img/tnxh/fibroot.jpg', cap: 'Rễ chùm của một cây cỏ nhổ lên khỏi đất', by: 'Ảnh: NishitKumar.98, CC BY-SA 4.0, Wikimedia Commons' }],
         html: `${pairs([['Rễ cọc', 'Một rễ cái to và nhiều rễ con. Ví dụ: rau dền, bưởi, cà rốt.'], ['Rễ chùm', 'Nhiều rễ con mọc đều nhau. Ví dụ: lúa, hành, cần tây.']])}` },
       { t: 'Các loại thân cây', ask: 'tv-thanmoc',
         html: `${pairs([['Thân đứng', 'Lúa, mít, ngô'], ['Thân leo', 'Mướp, mồng tơi, đậu'], ['Thân bò', 'Dưa hấu, rau má, bí đỏ']])}
@@ -244,12 +249,14 @@
       { t: 'Xác định phương bằng Mặt Trời', fig: 'sunway', ask: 'ph-dangtay',
         html: `${steps(['Xác định phương Mặt Trời mọc.', 'Dang hai tay: tay phải chỉ phương Mặt Trời mọc, tay trái chỉ phương Mặt Trời lặn.', 'Trước mặt là phương <b>Bắc</b>, sau lưng là phương <b>Nam</b>.'])}` },
       { t: 'Dùng la bàn', fig: 'compass', ask: 'ph-laban',
+        photos: [{ src: 'img/tnxh/compass.jpg', cap: 'Một chiếc la bàn thật: kim luôn chỉ về phương Bắc', by: 'Ảnh: Jacek Halicki, CC BY-SA 4.0, Wikimedia Commons' }],
         html: `<p>Kim màu đỏ của la bàn luôn chỉ <b>phương Bắc</b>.</p>
           ${steps(['Đặt la bàn nằm ngang trên lòng bàn tay, chờ kim dừng hẳn.', 'Xoay la bàn cho chữ B trùng với đầu đỏ của kim.', 'Đọc các phương Bắc, Nam, Đông, Tây.'])}` },
     ],
 
     'xh3-b27': [
       { t: 'Hình dạng Trái Đất', explore: 'globe', ask: 'tdat-hinh',
+        photos: [{ src: 'img/tnxh/earth.jpg', cap: 'Trái Đất chụp từ tàu vũ trụ Apollo 17: Trái Đất có dạng hình cầu', by: 'Ảnh: NASA, phạm vi công cộng, Wikimedia Commons' }, { src: 'img/tnxh/globe.jpg', cap: 'Quả địa cầu: mô hình thu nhỏ của Trái Đất', by: 'Ảnh: Amsterdam Museum, phạm vi công cộng, Wikimedia Commons' }],
         html: `<p>Trái Đất có dạng <b>hình cầu</b>. <b>Quả địa cầu</b> là mô hình thu nhỏ của Trái Đất.</p>` },
       { t: 'Cực và đường Xích đạo', ask: 'tdat-xichdao',
         html: `<p>Hai đầu Trái Đất là <b>cực Bắc</b> và <b>cực Nam</b>. <b>Đường Xích đạo</b> chia Trái Đất thành <b>bán cầu Bắc</b> và <b>bán cầu Nam</b>.</p>` },
@@ -276,6 +283,7 @@
       { t: 'Chuyển động của Trái Đất', ask: 'mt-quay',
         html: `<p>Trái Đất vừa <b>tự quay quanh mình nó</b>, vừa <b>chuyển động quanh Mặt Trời</b>, theo chiều <b>từ tây sang đông</b> (nhìn từ cực Bắc: ngược chiều kim đồng hồ).</p>` },
       { t: 'Mặt Trăng', ask: 'mt-trang',
+        photos: [{ src: 'img/tnxh/moon.jpg', cap: 'Mặt Trăng tròn nhìn từ Trái Đất', by: 'Ảnh: Gregory H. Revera, CC BY-SA 3.0, Wikimedia Commons' }],
         html: `<p>Mặt Trăng chuyển động quanh Trái Đất; Mặt Trăng là <b>vệ tinh</b> của Trái Đất.</p>` },
       { t: 'Ngày và đêm', ask: 'mt-ngaydem',
         html: `<p>Trái Đất hình cầu nên Mặt Trời chỉ chiếu sáng được một nửa: phần được chiếu sáng là <b>ban ngày</b>, phần còn lại là <b>ban đêm</b>.</p>
