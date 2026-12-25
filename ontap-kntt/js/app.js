@@ -130,6 +130,20 @@
   });
   const head = (title, back) => `<div class="topbar"><div class="tb-in">${back ? `<button class="back" data-go="${back[0]}" data-args="${back[1] || ''}" aria-label="Quay lại">←</button>` : '<span class="logo" aria-hidden="true">★</span>'}<b>${title}</b><span class="grade">Lớp 3</span></div></div>`;
 
+  // ---------- Bài đọc ghim phía trên câu hỏi (Tiếng Việt) ----------
+  let passOpen = true;
+  /** Hộp tóm tắt bài đọc của bài chứa câu hỏi; gập/mở được, nhớ trạng thái giữa các câu. */
+  function passage(lessonId) {
+    let les = null;
+    for (const s of SUBJECTS) { les = s.lessons.find((l) => l.id === lessonId && l.raw && l.raw.story); if (les) break; }
+    if (!les) return '';
+    const d = les.raw;
+    return `<details class="passage"${passOpen ? ' open' : ''}><summary>📖 Bài đọc: <b>${d.title}</b></summary>
+      <p class="pmeta">${d.kind}${d.author ? ` · <i>${d.author}</i>` : ''} · Tóm tắt</p><p>${d.story}</p>
+      ${d.words && d.words.length ? `<p class="pwords">${d.words.map(([w, m]) => `<b>${w}</b>: ${m}`).join(' · ')}</p>` : ''}</details>`;
+  }
+  document.addEventListener('toggle', (ev) => { if (ev.target.classList && ev.target.classList.contains('passage')) passOpen = ev.target.open; }, true);
+
   // ---------- Trang chủ: chọn môn ----------
   function home() {
     $app.innerHTML = `${head('SaoÔn')}
@@ -318,6 +332,7 @@
           <div class="bar"><span>${q.bonus ? '🔁 Câu khác cùng ý' : `Câu ${no}/${base}`}</span><span>Đúng ${right}</span></div>
           <div class="prog"><div style="width:${(100 * (no - (q.bonus ? 0 : 1))) / base}%"></div></div>
           ${q.bonus ? '<p class="bonus">Câu hỏi khác về cùng ý em vừa làm sai. Câu này không tính điểm.</p>' : ''}
+          ${passage(q.lessonId)}
           <article class="card q">
             ${q.t === 'tf' ? '<span class="chip">Đúng hay sai?</span>' : ''}
             <div class="qt">${q.q}</div>
@@ -405,6 +420,7 @@
         <main class="wrap">
           <div class="bar"><span>Câu ${cur + 1}/${qs.length}</span><span>Đã làm ${Object.keys(answers).length}/${qs.length}</span></div>
           <div class="navq">${qs.map((x, k) => `<button class="nq${k === cur ? ' cur' : ''}${answers[k] !== undefined ? ' dn' : ''}" data-q="${k}">${k + 1}</button>`).join('')}</div>
+          ${passage(q.lessonId)}
           <article class="card q">
             ${q.t === 'tf' ? '<span class="chip">Đúng hay sai?</span>' : ''}
             <div class="qt">${q.q}</div>
@@ -525,6 +541,7 @@
         <main class="wrap">
           <div class="bar"><span>${isEssay ? 'Phần II. Tự luận' : 'Phần I. Trắc nghiệm'} · Câu ${cur + 1}/${total}</span><span id="clock" class="clock${remain <= 300 ? ' low' : ''}">⏱ ${fmtTime(remain)}</span></div>
           <div class="navq">${Array.from({ length: total }, (_, k) => `<button class="nq${k === cur ? ' cur' : ''}${(k < qs.length ? answers[k] !== undefined : written[k - qs.length].trim()) ? ' dn' : ''}${k >= qs.length ? ' es' : ''}" data-q="${k}">${k + 1}</button>`).join('')}</div>
+          ${passage(isEssay ? e.lessonId : q.lessonId)}
           ${isEssay ? `<article class="card q">
               <span class="chip">Tự luận · ${fmt10(F.essayPoint)} điểm</span>
               <div class="qt">${e.q}</div>
