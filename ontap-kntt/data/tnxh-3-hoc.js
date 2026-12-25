@@ -83,7 +83,7 @@
 
     'xh3-b9': [
       { t: 'Các hoạt động sản xuất nông nghiệp', ask: 'nn-hoatdong',
-        photos: [{ src: 'img/tnxh/bacthang.jpg', cap: 'Ruộng lúa ở Hà Giang: hoạt động trồng trọt', by: 'Ảnh: Benjamin Smith, CC BY-SA 4.0, Wikimedia Commons' }],
+        photos: [{ src: 'img/tnxh/bacthang.jpg', cap: 'Ruộng lúa ở Hà Giang: hoạt động trồng trọt', by: 'Ảnh: Benjamin Smith, CC BY-SA 4.0, Wikimedia Commons' }, { src: 'img/tnxh/bo.jpg', cap: 'Chăn thả bò ở thung lũng Mường Thanh (Điện Biên): hoạt động chăn nuôi', by: 'Ảnh: Adam Jones, CC BY-SA 2.0, Wikimedia Commons' }],
         html: `${pairs([['🌾 Trồng trọt', 'Trồng lúa, rau, hoa, cây ăn quả.'], ['🐖 Chăn nuôi', 'Nuôi lợn, gà, bò, vịt.'], ['🌲 Trồng rừng', 'Trồng và chăm sóc rừng.'], ['🐟 Thuỷ sản', 'Nuôi trồng, đánh bắt tôm, cá.']])}` },
       { t: 'Sản phẩm nông nghiệp', ask: 'nn-sanpham',
         html: `<p>Lúa gạo, ngô, khoai, rau, quả (trồng trọt); thịt, trứng, sữa (chăn nuôi); gỗ (trồng rừng); tôm, cá (thuỷ sản).</p>` },
@@ -95,7 +95,7 @@
 
     'xh3-b10': [
       { t: 'Sản xuất thủ công', ask: 'tc-thucong',
-        photos: [{ src: 'img/tnxh/maytre.jpg', cap: 'Người thợ đan rổ, rá bằng tre: sản xuất thủ công', by: 'Ảnh: P. Hughes, CC BY 4.0, Wikimedia Commons' }],
+        photos: [{ src: 'img/tnxh/maytre.jpg', cap: 'Người thợ đan rổ, rá bằng tre: sản xuất thủ công', by: 'Ảnh: P. Hughes, CC BY 4.0, Wikimedia Commons' }, { src: 'img/tnxh/gombt.jpg', cap: 'Đồ gốm Bát Tràng (Hà Nội): sản phẩm thủ công', by: 'Ảnh: Vương Trí Bình, CC BY-SA 4.0, Wikimedia Commons' }],
         html: `<p>Làm chủ yếu <b>bằng tay</b> với dụng cụ đơn giản.</p>
           ${list('pts', ['Làm gốm: chum, bát, lọ hoa.', 'Mây tre đan: rổ, rá, giỏ.', 'Dệt vải, thêu, làm nón lá.', 'Vẽ tranh Đông Hồ.'])}` },
       { t: 'Sản xuất công nghiệp', ask: 'tc-congnghiep',
@@ -113,6 +113,7 @@
         html: `<p>Công trình, địa điểm có giá trị lịch sử, văn hoá: Văn Miếu – Quốc Tử Giám, Chùa Một Cột, Hoàng thành Thăng Long, Cố đô Huế…</p>
           <p class="tip">Cảnh quan thiên nhiên là nơi có cảnh đẹp tự nhiên: Vịnh Hạ Long, Phong Nha – Kẻ Bàng, Sa Pa…</p>` },
       { t: 'Văn Miếu – Quốc Tử Giám', ask: 'dt-gioithieu',
+        photos: [{ src: 'img/tnxh/vanmieu.jpg', cap: 'Một cổng trong Văn Miếu – Quốc Tử Giám (Hà Nội)', by: 'Ảnh: Daderot, phạm vi công cộng, Wikimedia Commons' }, { src: 'img/tnxh/vanmieu2.jpg', cap: 'Sân và hồ nước trong khuôn viên Văn Miếu', by: 'Ảnh: Daderot, phạm vi công cộng, Wikimedia Commons' }],
         html: `<p>Ở Hà Nội, là nơi thờ Khổng Tử và là trường đại học đầu tiên của nước ta, ghi danh những người đỗ đạt trên bia tiến sĩ.</p>` },
       { t: 'Vịnh Hạ Long', ask: 'dt-halong',
         photos: [{ src: 'img/tnxh/halong.jpg', cap: 'Vịnh Hạ Long (Quảng Ninh) với những hòn đảo đá vôi', by: 'Ảnh: Balon Greyjoy, CC0, Wikimedia Commons' }],
@@ -149,6 +150,7 @@
 
     'xh3-b15': [
       { t: 'Lớp che phủ cơ thể', ask: 'dv-chephu',
+        photos: [{ src: 'img/tnxh/de.jpg', cap: 'Đàn dê: cơ thể phủ lông mao, đi bằng chân', by: 'Ảnh: Jakub Hałun, CC BY 4.0, Wikimedia Commons' }, { src: 'img/tnxh/ca.jpg', cap: 'Đàn cá: cơ thể phủ vảy, bơi bằng vây và đuôi', by: 'Ảnh: Jakub Hałun, CC BY 4.0, Wikimedia Commons' }, { src: 'img/tnxh/rua.jpg', cap: 'Con rùa: có mai cứng che chở cơ thể', by: 'Ảnh: Charles J. Sharp, CC BY-SA 4.0, Wikimedia Commons' }],
         html: `${pairs([['Lông mao', 'Chó, mèo, trâu, bò'], ['Lông vũ', 'Gà, vịt, chim'], ['Vảy', 'Cá'], ['Vỏ cứng', 'Cua, ốc, tôm']])}` },
       { t: 'Cơ quan di chuyển', ask: 'dv-dichuyen',
         html: `${pairs([['🦶 Chân', 'Chó, trâu, cua, vịt (chạy, bò, đi)'], ['🪽 Cánh', 'Chim, bướm, chuồn chuồn (bay)'], ['🐟 Vây và đuôi', 'Cá (bơi)']])}` },
@@ -273,6 +275,7 @@
         html: `${pairs([['6 châu lục', 'Châu Á, châu Âu, châu Phi, châu Mĩ, châu Đại Dương, châu Nam Cực.'], ['4 đại dương', 'Thái Bình Dương, Đại Tây Dương, Ấn Độ Dương, Bắc Băng Dương.']])}
           <p class="tip">Việt Nam ở <b>châu Á</b>, giáp Biển Đông thuộc <b>Thái Bình Dương</b>.</p>` },
       { t: 'Các dạng địa hình', ask: 'bm-diahinh',
+        photos: [{ src: 'img/tnxh/fansipan.jpg', cap: 'Đỉnh Fansipan (Lào Cai): núi cao, sườn dốc', by: 'Ảnh: Vivu Vietnam, CC BY-SA 4.0, Wikimedia Commons' }, { src: 'img/tnxh/dongbang.jpg', cap: 'Đồng Tháp Mười: vùng đồng bằng thấp, bằng phẳng', by: 'Ảnh: Nhthien, CC BY-SA 3.0, Wikimedia Commons' }],
         html: `${pairs([['⛰️ Núi', 'Cao, đỉnh nhọn, sườn dốc.'], ['Đồi', 'Thấp, đỉnh tương đối tròn, sườn thoải.'], ['Cao nguyên', 'Tương đối bằng phẳng, cao hơn đồng bằng, có sườn dốc.'], ['Đồng bằng', 'Thấp, bằng phẳng.']])}
           <p>Ngoài ra còn có sông, hồ, biển.</p>` },
     ],
