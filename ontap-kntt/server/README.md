@@ -3,33 +3,29 @@
 Máy chủ `server/server.js` (Node.js 18+, không cần cài thư viện) làm 3 việc:
 
 1. Hiện trang **"Đăng nhập bằng VNSKILLS ID"**; chưa đăng nhập thì không vào được app.
-2. Đăng nhập theo chuẩn **OAuth 2.0 / OpenID Connect** (Authorization Code + PKCE) với website vnskills.edu.vn.
+2. Đăng nhập theo chuẩn **OpenID Connect** (Authorization Code + PKCE S256) với **id.vnskills.edu.vn**.
 3. **Lưu tiến độ học theo tài khoản** (mỗi tài khoản 1 tệp JSON trong `DATA_DIR`), nên bé học ở máy nào cũng giữ được kết quả. Lần đầu đăng nhập trên một máy, dữ liệu đã có sẵn trên máy đó được đưa lên tài khoản.
 
 ```
 Trình duyệt ──▶ nginx (HTTPS, saohoctap.vnskills.net) ──▶ node server.js (127.0.0.1:8080)
                         │                                   │
-                        └──── chuyển sang vnskills.edu.vn ◀──┘ (đăng nhập, cấp mã, đọc hồ sơ)
+                        └── chuyển sang id.vnskills.edu.vn ◀─┘ (đăng nhập, cấp mã, đọc hồ sơ)
 ```
 
-## Bước 1. Bật máy chủ OAuth trên vnskills.edu.vn (WordPress)
+## Bước 1. Đăng ký ứng dụng SaoÔn trên id.vnskills.edu.vn
 
-VNSKILLS ID = tài khoản thành viên WordPress của vnskills.edu.vn. Cần một plugin **OAuth / OpenID Connect Server** cho người dùng thường, ví dụ *WP OAuth Server* hoặc *miniOrange OAuth Server* (kiểm tra bản đang dùng có hỗ trợ "Authorization Code" và trang thông tin người dùng/userinfo).
-
-> ⚠️ **Không dùng cổng OAuth của plugin Novamira** hiện có trên website (`/wp-admin/admin.php?page=novamira-oauth-authorize`). Cổng đó cấp quyền `full_access` (quản trị toàn trang) cho công cụ AI. Đưa cho học sinh dùng là rất nguy hiểm. Máy chủ SaoÔn sẽ in cảnh báo nếu trỏ nhầm vào đó.
-
-Trong plugin, tạo một **Client / Application** mới:
+id.vnskills.edu.vn đã là máy chủ OpenID Connect (`/.well-known/openid-configuration`: authorize, token, userinfo, PKCE S256, `client_secret_basic`). Trong phần quản trị của id.vnskills.edu.vn, tạo một **client** mới:
 
 | Mục | Giá trị |
 |---|---|
 | Tên | SaoÔn |
-| Redirect URI / Callback | `https://saohoctap.vnskills.net/callback` |
-| Grant type | Authorization Code |
-| Scope | `openid profile` (thêm `email` nếu cần), **không cấp quyền quản trị** |
+| Redirect URI / Callback | `https://saohoctap.vnskills.net/callback` (đổi tên miền thì thêm địa chỉ mới) |
+| Loại | Confidential (có Client Secret), Authorization Code |
+| Scope | `openid profile email` |
 
-Ghi lại **Client ID**, **Client Secret** và các địa chỉ: authorize, token, userinfo (hoặc địa chỉ issuer có `/.well-known/openid-configuration`).
+Ghi lại **Client ID** và **Client Secret** để điền vào `server/.env`. Không cần điền các địa chỉ authorize, token, userinfo, vì máy chủ SaoÔn tự đọc từ `OIDC_ISSUER=https://id.vnskills.edu.vn`.
 
-Muốn học sinh tự tạo tài khoản: bật *Settings → General → Anyone can register* với vai trò mặc định **Subscriber**, hoặc dùng trang đăng ký sẵn có của website.
+> ⚠️ Không dùng cổng OAuth của plugin Novamira trên vnskills.edu.vn: cổng đó cấp quyền quản trị (`full_access`).
 
 ## Bước 2. Cài lên VPS (Ubuntu)
 

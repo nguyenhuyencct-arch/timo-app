@@ -52,7 +52,7 @@ function loadEnv(file) {
 async function discover() {
   if (CFG.mode !== 'oidc' || (CFG.authUrl && CFG.tokenUrl)) return;
   if (!CFG.issuer) fail('Cần OIDC_ISSUER hoặc đủ OIDC_AUTH_URL + OIDC_TOKEN_URL.');
-  const r = await fetch(CFG.issuer.replace(/\/$/, '') + '/.well-known/openid-configuration');
+  const r = await fetch(CFG.issuer.replace(/\/$/, '') + '/.well-known/openid-configuration').catch((e) => fail('Không kết nối được ' + CFG.issuer + ': ' + (e.cause ? e.cause.code || e.cause.message : e.message)));
   if (!r.ok) fail('Không đọc được ' + CFG.issuer + '/.well-known/openid-configuration');
   const d = await r.json();
   CFG.authUrl = CFG.authUrl || d.authorization_endpoint;
