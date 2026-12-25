@@ -13,7 +13,7 @@
   // Các môn sẽ có sau (chưa có dữ liệu)
   const COMING = [
     { name: 'Toán', icon: '➗' }, { name: 'Tiếng Việt', icon: '📖' }, { name: 'Tự nhiên và Xã hội', icon: '🌿' },
-    { name: 'Tin học', icon: '💻' }, { name: 'Đạo đức', icon: '🤝' }, { name: 'Tiếng Anh', icon: '🔤' },
+    { name: 'Đạo đức', icon: '🤝' }, { name: 'Tiếng Anh', icon: '🔤' },
   ];
 
   // ---------- Lưu trữ ----------
@@ -154,7 +154,7 @@
         }).join('')}</div></section>` : ''}
         ${sub.parts.map((pt) => `
           <section class="part">
-            <div class="part-h"><h2>${pt.name}</h2><button class="mini" data-go="testIntro" data-args="${sid}|${pt.id}">Kiểm tra phần ${pt.id}</button></div>
+            <div class="part-h"><h2>${pt.name}</h2><button class="mini" data-go="testIntro" data-args="${sid}|${pt.id}">Kiểm tra ${pt.short || 'phần ' + pt.id}</button></div>
             ${sub.lessons.filter((l) => l.part === pt.id).map((l) => {
               const s = st[sid + ':' + l.id], pct = s && s.total ? Math.round((100 * s.right) / s.total) : null;
               return `<button class="les${p[l.id] ? ' done' : ''}" data-go="lesson" data-args="${sid}|${l.id}">

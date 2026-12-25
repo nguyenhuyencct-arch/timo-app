@@ -64,7 +64,54 @@
       { n: 'Nút điều chỉnh kênh', fn: 'Chuyển sang kênh truyền hình khác', c: 'th-remote', at: [104, 104], tag: [152, 104],
         svg: '<rect x="91" y="66" width="24" height="76" rx="12" fill="#5b6b8f"/><text x="103" y="85" font-size="12" text-anchor="middle" fill="#fff">▲</text><text x="103" y="109" font-size="9" text-anchor="middle" fill="#cfd8ee">CH</text><text x="103" y="134" font-size="12" text-anchor="middle" fill="#fff">▼</text>', hit: R(87, 62, 32, 84) },
     ], order: [0, 1, 2] },
+
+    // ----- Tin học 3 -----
+    pc: { name: 'máy tính để bàn', w: 300, h: 230, extra: ['Loa', 'Máy in'], fnExtra: ['In tài liệu ra giấy', 'Phát ra âm thanh'], parts: [
+      { n: 'Màn hình', fn: 'Hiển thị kết quả làm việc của máy tính', c: 'pc-manhinh', at: [214, 48], tag: [284, 20],
+        svg: '<rect x="150" y="128" width="40" height="10" fill="#8a96ad"/><rect x="134" y="136" width="72" height="8" rx="3" fill="#6f7c96"/><rect x="92" y="12" width="156" height="118" rx="8" fill="#2f3b55"/><rect x="100" y="20" width="140" height="100" rx="3" fill="#9fd3ff"/><circle cx="130" cy="48" r="10" fill="#ffd257"/><path d="M104 116 L144 74 L170 98 L196 68 L236 116 Z" fill="#4caf7d"/>',
+        hit: R(88, 8, 164, 140) },
+      { n: 'Thân máy', fn: 'Chứa bộ xử lí, điều khiển mọi hoạt động của máy tính', c: 'pc-than', at: [46, 64], tag: [16, 18],
+        svg: '<rect x="18" y="34" width="56" height="150" rx="6" fill="#4e5d7e"/><rect x="26" y="46" width="40" height="8" rx="2" fill="#2f3b55"/><rect x="26" y="60" width="40" height="8" rx="2" fill="#2f3b55"/><circle cx="46" cy="160" r="7" fill="#9fd3ff" stroke="#2f3b55" stroke-width="2"/>',
+        hit: R(14, 30, 64, 158) },
+      { n: 'Bàn phím', fn: 'Gõ phím để nhập thông tin (chữ, số) vào máy tính', c: 'pc-banphim', at: [164, 178], tag: [150, 216],
+        svg: `<rect x="92" y="156" width="144" height="32" rx="5" fill="#5b6b8f"/>${[0, 1, 2].map((r) => Array.from({ length: 11 }, (_, k) => `<rect x="${98 + k * 12.3}" y="${160 + r * 8.5}" width="9.5" height="6" rx="1.5" fill="#dfe6f5"/>`).join('')).join('')}`,
+        hit: R(88, 152, 152, 40) },
+      { n: 'Chuột', fn: 'Giúp điều khiển máy tính thuận tiện hơn', c: 'pc-chuot', at: [264, 176], tag: [288, 214],
+        svg: '<path d="M248 152 C 248 136, 252 132, 260 130" fill="none" stroke="#555" stroke-width="2"/><rect x="250" y="156" width="28" height="40" rx="14" fill="#5b6b8f"/><line x1="264" y1="156" x2="264" y2="172" stroke="#dfe6f5" stroke-width="1.5"/>',
+        hit: R(244, 150, 40, 52) },
+    ], order: [1, 0, 2, 3] },
+    mouse: { name: 'chuột máy tính', w: 210, h: 236, extra: ['Bàn phím', 'Màn hình'], fnExtra: ['Hiển thị kết quả làm việc của máy tính'],
+      deco: '<path d="M105 34 C 105 18, 120 14, 120 2" fill="none" stroke="#555" stroke-width="3"/><path d="M58 104 L152 104 L152 160 Q152 214 105 214 Q58 214 58 160 Z" fill="#4e5d7e"/>', parts: [
+      { n: 'Nút trái', fn: 'Nháy để chọn, nháy đúp để mở, giữ và di chuyển để kéo thả', c: 'chuot-trai', at: [76, 76], tag: [22, 40],
+        svg: '<path d="M104 34 L104 104 L58 104 L58 80 Q58 34 104 34 Z" fill="#7f8fb5" stroke="#2f3b55" stroke-width="2"/>', hit: '<path d="M104 30 L104 106 L54 106 L54 80 Q54 30 104 30 Z" fill="transparent" pointer-events="all"/>' },
+      { n: 'Nút phải', fn: 'Nháy nút phải chuột để mở bảng chọn', c: 'chuot-phai', at: [134, 76], tag: [188, 40],
+        svg: '<path d="M106 34 Q152 34 152 80 L152 104 L106 104 Z" fill="#7f8fb5" stroke="#2f3b55" stroke-width="2"/>', hit: '<path d="M106 30 Q156 30 156 80 L156 106 L106 106 Z" fill="transparent" pointer-events="all"/>' },
+      { n: 'Nút cuộn', fn: 'Lăn để cuộn trang lên, xuống hoặc chuyển trang', c: 'chuot-cuon', at: [105, 70], tag: [186, 140],
+        svg: `<rect x="96" y="50" width="18" height="38" rx="9" fill="#2f3b55"/>${[0, 1, 2, 3].map((i) => `<line x1="100" y1="${58 + i * 7}" x2="110" y2="${58 + i * 7}" stroke="#9db8ea" stroke-width="1.5"/>`).join('')}`, hit: R(92, 46, 26, 46) },
+    ], order: [0, 1, 2] },
+    kb: { name: 'bàn phím', w: 346, h: 186, extra: ['Hàng phím chức năng', 'Hàng phím mũi tên'], deco: '<rect x="4" y="6" width="306" height="174" rx="10" fill="#4e5d7e"/>', parts: [] },
   };
+  // Bàn phím: 5 hàng của khu vực chính
+  (function () {
+    const rows = [
+      ['Hàng phím số', 'Chứa các phím số từ 1 đến 0', 'kb-so', '1234567890', 16],
+      ['Hàng phím trên', 'Hàng phím nằm ngay trên hàng phím cơ sở (Q, W, E, R, T, Y…)', 'kb-tren', 'QWERTYUIOP', 26],
+      ['Hàng phím cơ sở', 'Nơi đặt các ngón tay ở vị trí xuất phát, có hai phím có gờ F và J', 'kb-coso', 'ASDFGHJKL', 32],
+      ['Hàng phím dưới', 'Hàng phím nằm ngay dưới hàng phím cơ sở (Z, X, C, V, B, N, M…)', 'kb-duoi', 'ZXCVBNM', 44],
+      ['Hàng phím chứa dấu cách', 'Có phím cách dài, nơi đặt hai ngón cái', 'kb-cach', ' ', 0],
+    ];
+    rows.forEach(([n, fn, c, keys, x0], r) => {
+      const y = 14 + r * 33, yc = y + 13;
+      let svg = '', end;
+      if (keys === ' ') { svg = `<rect x="80" y="${y}" width="150" height="26" rx="4" fill="#dfe6f5"/><text x="155" y="${y + 17}" font-size="10" text-anchor="middle" fill="#2f3b55">phím cách</text>`; end = 230; }
+      else {
+        svg = [...keys].map((ch, k) => `<rect x="${x0 + k * 27}" y="${y}" width="23" height="26" rx="4" fill="${r === 2 ? '#ffe9a8' : '#dfe6f5'}"/><text x="${x0 + k * 27 + 11.5}" y="${y + 17}" font-size="12" font-weight="700" text-anchor="middle" fill="#2f3b55">${ch}</text>${ch === 'F' || ch === 'J' ? `<line x1="${x0 + k * 27 + 7}" y1="${y + 22}" x2="${x0 + k * 27 + 16}" y2="${y + 22}" stroke="#c0392b" stroke-width="2"/>` : ''}`).join('');
+        end = x0 + keys.length * 27 - 4;
+      }
+      DEV.kb.parts.push({ n, fn, c, svg, hit: R(keys === ' ' ? 76 : x0 - 3, y - 3, (keys === ' ' ? 158 : end - x0 + 6), 32), at: [end + 2, yc], tag: [330, yc] });
+    });
+    DEV.kb.order = [0, 1, 2, 3, 4];
+  })();
 
   /**
    * Vẽ thiết bị. opt: { tags: hiện số bộ phận, focus: i (chỉ vào bộ phận i), tap: các bộ phận chạm được,
@@ -88,11 +135,31 @@
     return `<svg viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}" class="${cls}" role="img" aria-label="Hình ${d.name}" xmlns="http://www.w3.org/2000/svg">${d.deco || ''}${parts}${over}</svg>`;
   }
 
+  /** Ba câu hỏi cho mỗi bộ phận: chỉ vào → tên, chỉ vào → tác dụng, cho tên → chạm. */
+  function partQuestions(id) {
+    const d = DEV[id], out = [];
+    const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+    d.parts.forEach((p, i) => {
+      const others = d.parts.filter((_, j) => j !== i);
+      const rot = others.slice(i % others.length).concat(others.slice(0, i % others.length));
+      const names = rot.map((x) => x.n).concat(d.extra || []).slice(0, 3);
+      const fns = rot.map((x) => x.fn).concat(d.fnExtra || []).slice(0, 3);
+      while (fns.length < 3) fns.push(['Làm mát căn phòng', 'Chiếu sáng khi học bài', 'Bảo quản thực phẩm'][fns.length]);
+      out.push({ c: p.c, t: 'mcq', fig: `${id}@${i}`, q: `Bộ phận của ${d.name} được chỉ bằng dấu <b>?</b> là gì?`, o: [p.n].concat(names), e: `Đó là <b>${lower(p.n)}</b>: ${lower(p.fn)}.` });
+      out.push({ c: p.c, t: 'mcq', fig: `${id}@${i}`, q: `Bộ phận của ${d.name} được chỉ bằng dấu <b>?</b> có tác dụng gì?`, o: [p.fn].concat(fns), e: `Bộ phận được chỉ là <b>${lower(p.n)}</b>: ${lower(p.fn)}.` });
+      out.push({ c: p.c, t: 'tap', dev: id, part: i, q: `Chạm vào <b>${lower(p.n)}</b> của ${d.name} trên hình.`, e: `${p.n}: ${lower(p.fn)}.` });
+    });
+    return out;
+  }
+
   const FIG = {
     lamp: devSvg('lamp', { tags: true }),
     fan: devSvg('fan', { tags: true }),
     radio: devSvg('radio', { tags: true }),
     remote: devSvg('remote', { tags: true }),
+    pc: devSvg('pc', { tags: true }),
+    mouse: devSvg('mouse', { tags: true }),
+    kb: devSvg('kb', { tags: true }),
     'sign-noentry': S(130, 130, `<circle cx="65" cy="65" r="56" fill="#e2231a" stroke="#fff" stroke-width="5"/><rect x="25" y="55" width="80" height="20" rx="2" fill="#fff"/>`, 'Biển hình tròn nền đỏ, giữa có vạch trắng nằm ngang'),
     'sign-warning': S(140, 126, `<path d="M70 8 L134 118 L6 118 Z" fill="#ffd200" stroke="#e2231a" stroke-width="10" stroke-linejoin="round"/><text x="70" y="98" font-size="44" font-weight="800" text-anchor="middle" fill="#222">!</text>`, 'Biển hình tam giác viền đỏ nền vàng'),
     'sign-bus': S(120, 150, `<rect x="6" y="6" width="108" height="138" rx="8" fill="#1f5fbf"/><rect x="18" y="20" width="84" height="110" rx="4" fill="#fff"/>
@@ -119,9 +186,26 @@
 
   FIG.signs =`<div class="sign-row">${[['sign-noentry', 'Biển cấm<br><small>hình tròn, viền đỏ</small>'], ['sign-warning', 'Biển báo nguy hiểm<br><small>tam giác, viền đỏ, nền vàng</small>'], ['sign-bus', 'Biển chỉ dẫn<br><small>vuông/chữ nhật, màu xanh</small>']].map(([k, t]) => `<figure>${FIG[k]}<figcaption>${t}</figcaption></figure>`).join('')}</div>`;
 
+  // Cây thư mục (Tin học 3, Bài 8)
+  (function () {
+    const folder = (x, y) => `<path d="M${x} ${y + 3} h7 l3 3 h12 v13 h-22 Z" fill="#ffc533" stroke="#d99a00" stroke-width="1.2"/>`;
+    const file = (x, y) => `<path d="M${x + 3} ${y} h11 l5 5 v16 h-16 Z" fill="#fff" stroke="#5b6b8f" stroke-width="1.2"/><path d="M${x + 14} ${y} v5 h5" fill="none" stroke="#5b6b8f" stroke-width="1.2"/>`;
+    const drive = (x, y) => `<rect x="${x}" y="${y + 4}" width="24" height="15" rx="3" fill="#8a96ad"/><circle cx="${x + 19}" cy="${y + 14}" r="2" fill="#4caf7d"/>`;
+    const rows = [[0, drive, 'D:'], [1, folder, 'Truyen co tich'], [1, folder, 'Truyen tranh'], [2, folder, 'Co-nan'], [2, folder, 'Do-re-mon'], [2, folder, 'Trang Quynh'], [2, file, 'Anh.jpg']];
+    let body = '';
+    rows.forEach(([lv, ic, name], i) => {
+      const x = 14 + lv * 34, y = 10 + i * 30;
+      if (lv) body += `<path d="M${x - 22} ${y - 8} V${y + 11} H${x - 4}" fill="none" stroke="#9db8ea" stroke-width="1.6"/>`;
+      body += ic(x, y) + `<text x="${x + 30}" y="${y + 16}" font-size="14" fill="currentColor">${name}</text>`;
+    });
+    // nối dọc cho các nhánh cùng cấp
+    body = `<path d="M26 34 V${10 + 2 * 30 + 11}" stroke="#9db8ea" stroke-width="1.6"/><path d="M60 94 V${10 + 6 * 30 + 11}" stroke="#9db8ea" stroke-width="1.6"/>` + body;
+    FIG['folder-tree'] = S(250, 222, body, 'Cây thư mục: ổ D: chứa thư mục Truyen co tich và Truyen tranh; Truyen tranh chứa thư mục Co-nan, Do-re-mon, Trang Quynh và tệp Anh.jpg');
+  })();
+
   /** Lấy hình theo tên; 'lamp@3' = đèn học, chỉ vào bộ phận số 4 (chỉ số 3). */
   const figOf = (name) => { if (!name) return ''; const [id, i] = name.split('@'); return i !== undefined ? devSvg(id, { focus: +i }) : (FIG[name] || ''); };
-  const api = { FIG, DEV, devSvg, figOf };
+  const api = { FIG, DEV, devSvg, figOf, partQuestions };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else { root.ONTAP_FIG = FIG; root.ONTAP_DEV = api; }
 })(typeof window !== 'undefined' ? window : globalThis);
