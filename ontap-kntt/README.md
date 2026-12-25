@@ -1,4 +1,4 @@
-# SaoÔn – Ôn bài lớp 3 theo sách Kết nối tri thức
+# Vika Edu (tên cũ: SaoÔn) – Ôn bài lớp 3 theo sách Kết nối tri thức
 
 App ôn tập (web một trang, không cần cài đặt) cho học sinh lớp 3, chia theo môn → bài trong sách.
 Hiện có 2 môn:

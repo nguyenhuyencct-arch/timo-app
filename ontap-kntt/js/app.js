@@ -178,7 +178,7 @@
 
   // ---------- Trang chủ: chọn môn ----------
   function home() {
-    $app.innerHTML = `${head('SaoÔn')}
+    $app.innerHTML = `${head('Vika Edu')}
       <main class="wrap">
         <section class="hello">
           <h1>Ôn bài lớp 3 theo sách Kết nối tri thức</h1>
@@ -224,7 +224,7 @@
                 <span class="no">${l.no}</span><span class="lt">${word(sub)} ${l.no}. ${l.title}<small>${(() => { const g = learnedOf(sid, l.id).length, n = (l.learn || []).length; return `${g >= n && n ? '📖 Đã học' : g ? `📖 Học ${g}/${n} mục` : '📖 Chưa học'} · ${pct === null ? 'chưa luyện' : `đúng ${pct}%`}`; })()}</small></span><span class="st">${starStr(p[l.id] || 0)}</span></button>`;
             }).join('')}
           </section>`).join('')}
-        <p class="note">Câu hỏi do SaoÔn soạn theo nội dung từng bài trong sách, không phải tài liệu chính thức của Nhà xuất bản.</p>
+        <p class="note">Câu hỏi do Vika Edu soạn theo nội dung từng bài trong sách, không phải tài liệu chính thức của Nhà xuất bản.</p>
       </main>`;
   }
 

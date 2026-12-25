@@ -99,13 +99,13 @@ function body(req, limit) {
 
 function loginPage(msg) {
   const dev = CFG.mode === 'dev';
-  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SaoÔn – Đăng nhập</title>
+  return `<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vika Edu – Đăng nhập</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:system-ui,sans-serif;background:#eef3ff;color:#1d2540}
 .c{background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;text-align:center;box-shadow:0 10px 30px rgba(40,70,160,.12)}
 .s{font-size:44px}h1{margin:8px 0 4px;font-size:24px}p{color:#5b6585;line-height:1.5}
 a.b,button{display:block;width:100%;box-sizing:border-box;margin-top:18px;padding:14px;border:0;border-radius:14px;background:#3d6ae0;color:#fff;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer}
 input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccd5ee;border-radius:12px;font-size:16px;margin-top:14px}.e{color:#c0392b}</style></head>
-<body><main class="c"><div class="s">⭐</div><h1>SaoÔn</h1><p>Ôn bài lớp 3 theo sách Kết nối tri thức.<br>Đăng nhập để lưu kết quả học trên mọi thiết bị.</p>
+<body><main class="c"><div class="s">⭐</div><h1>Vika Edu</h1><p>Ôn bài lớp 3 theo sách Kết nối tri thức.<br>Đăng nhập để lưu kết quả học trên mọi thiết bị.</p>
 ${msg ? `<p class="e">${esc(msg)}</p>` : ''}
 ${dev ? `<form method="post" action="/dev-login"><input name="name" placeholder="Tên bé (chế độ thử)" required maxlength="40"><button>Vào app (chế độ thử)</button></form>`
     : `<a class="b" href="/login">Đăng nhập bằng ${esc(CFG.provider)}</a>`}
