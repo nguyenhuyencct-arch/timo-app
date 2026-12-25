@@ -12,7 +12,7 @@
 
   // Các môn sẽ có sau (chưa có dữ liệu)
   const COMING = [
-    { name: 'Toán', icon: '➗' }, { name: 'Tiếng Việt', icon: '📖' },
+    { name: 'Tiếng Việt', icon: '📖' },
   ];
 
   // ---------- Lưu trữ ----------
@@ -459,6 +459,12 @@
     const quota = lessons.map(() => Math.floor(F.mcq / lessons.length));
     let left = F.mcq - quota.reduce((a, b) => a + b, 0);
     const bySize = lessons.map((l, i) => i).sort((a, b) => lessons[b].questions.length - lessons[a].questions.length);
+    if (lessons.length > F.mcq) {
+      // Nhiều bài hơn số câu (Toán): rải đều câu hỏi theo thứ tự bài để đề phủ mọi chủ đề
+      const step = lessons.length / F.mcq, off = rnd() * step;
+      for (let k = 0; k < F.mcq; k++) quota[Math.min(lessons.length - 1, Math.floor(off + k * step))]++;
+      left = 0;
+    }
     for (let k = 0; left > 0; k++, left--) quota[bySize[k % bySize.length]]++;
     const qs = lessons.flatMap((l, i) => pickQuestions(l.questions.map((q) => ({ q, lessonId: l.id })), quota[i], rnd, false));
     const epool = lessons.flatMap((l) => (l.essays || []).map((e) => ({ ...e, lessonId: l.id })));

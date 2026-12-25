@@ -91,6 +91,29 @@
     ], order: [0, 1, 2] },
     kb: { name: 'bàn phím', w: 346, h: 186, extra: ['Hàng phím chức năng', 'Hàng phím mũi tên'], deco: '<rect x="4" y="6" width="306" height="174" rx="10" fill="#4e5d7e"/>', parts: [] },
   };
+  // ----- Toán 3 -----
+  const ticks = (cx, cy, r) => Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<text x="${(cx + Math.sin(a) * r).toFixed(1)}" y="${(cy - Math.cos(a) * r + 6).toFixed(1)}" font-size="16" font-weight="700" text-anchor="middle" fill="#334">${i || 12}</text>`; }).join('');
+  Object.assign(DEV, {
+    circle: { name: 'hình tròn', label: 'Phần', w: 260, h: 230, ask: 'có đặc điểm gì', extra: ['Cạnh', 'Đỉnh'], fnExtra: ['Đoạn thẳng nằm ngoài hình tròn'],
+      deco: '<circle cx="120" cy="115" r="92" fill="#eaf1ff" stroke="#3d6ae0" stroke-width="3"/>', parts: [
+      { n: 'Tâm O', fn: 'Điểm ở chính giữa hình tròn', c: 'ht-tam', at: [120, 115], tag: [28, 36], svg: '<circle cx="120" cy="115" r="5" fill="#1d2540"/><text x="108" y="108" font-size="16" font-weight="700">O</text>', hit: C(120, 115, 14) },
+      { n: 'Bán kính OM', fn: 'Đoạn thẳng nối tâm với một điểm trên đường tròn', c: 'ht-bankinh', at: [168, 64], tag: [238, 40], svg: '<line x1="120" y1="115" x2="185" y2="50" stroke="#ff7a45" stroke-width="4"/><circle cx="185" cy="50" r="4" fill="#1d2540"/><text x="190" y="44" font-size="16" font-weight="700">M</text>', hit: T('M126 109 L185 50', 18) },
+      { n: 'Đường kính CD', fn: 'Đoạn thẳng đi qua tâm, nối hai điểm trên đường tròn; dài gấp 2 lần bán kính', c: 'ht-duongkinh', at: [76, 127], tag: [238, 196], svg: '<line x1="31" y1="140" x2="209" y2="90" stroke="#3d9a4a" stroke-width="4"/><circle cx="31" cy="140" r="4" fill="#1d2540"/><circle cx="209" cy="90" r="4" fill="#1d2540"/><text x="12" y="150" font-size="16" font-weight="700">C</text><text x="214" y="98" font-size="16" font-weight="700">D</text>', hit: T('M31 140 L112 117 M128 113 L209 90', 18) },
+    ], order: [0, 1, 2] },
+    box: { name: 'khối hộp chữ nhật', label: 'Phần', w: 280, h: 220, ask: 'có đặc điểm gì', extra: ['Tâm', 'Bán kính'], fnExtra: ['Khối hộp chữ nhật có 1 cái'],
+      deco: '<polygon points="40,80 180,80 180,190 40,190" fill="#ffd9a8" stroke="#8a5a2b" stroke-width="2.5"/><polygon points="40,80 90,40 230,40 180,80" fill="#ffe7c7" stroke="#8a5a2b" stroke-width="2.5"/><polygon points="180,80 230,40 230,150 180,190" fill="#f5c58a" stroke="#8a5a2b" stroke-width="2.5"/><path d="M40 190 L90 150 L230 150 M90 150 L90 40" fill="none" stroke="#8a5a2b" stroke-width="1.5" stroke-dasharray="5 4"/>', parts: [
+      { n: 'Đỉnh', fn: 'Điểm ở góc khối; khối hộp chữ nhật có 8 đỉnh', c: 'kh-dinh', at: [180, 80], tag: [262, 96], svg: '<circle cx="180" cy="80" r="6" fill="#e0453a"/>', hit: C(180, 80, 14) },
+      { n: 'Cạnh', fn: 'Đoạn thẳng nối hai đỉnh; khối hộp chữ nhật có 12 cạnh', c: 'kh-canh', at: [110, 190], tag: [110, 212], svg: '<line x1="46" y1="190" x2="174" y2="190" stroke="#3d6ae0" stroke-width="5"/>', hit: T('M46 190 L174 190', 16) },
+      { n: 'Mặt', fn: 'Mỗi mặt là một hình chữ nhật; khối hộp chữ nhật có 6 mặt', c: 'kh-mat', at: [110, 135], tag: [20, 30], svg: '', hit: R(50, 90, 120, 90) },
+    ], order: [0, 1, 2] },
+    clock: { name: 'đồng hồ', label: 'Bộ phận', w: 260, h: 240, ask: 'có đặc điểm gì', extra: ['Mặt số', 'Dây đeo'], fnExtra: ['Dùng để hẹn giờ báo thức'],
+      deco: `<circle cx="120" cy="120" r="104" fill="#fff" stroke="#3d6ae0" stroke-width="6"/>${ticks(120, 120, 84)}<circle cx="120" cy="120" r="6" fill="#1d2540"/>`, parts: [
+      { n: 'Kim giờ', fn: 'Kim ngắn, chỉ giờ', c: 'dh-kim', at: [148, 148], tag: [246, 170], svg: '<line x1="120" y1="120" x2="156" y2="156" stroke="#1d2540" stroke-width="8" stroke-linecap="round"/>', hit: T('M120 120 L156 156', 18) },
+      { n: 'Kim phút', fn: 'Kim dài, chỉ phút', c: 'dh-kim', at: [120, 56], tag: [246, 40], svg: '<line x1="120" y1="120" x2="120" y2="40" stroke="#3d6ae0" stroke-width="5" stroke-linecap="round"/>', hit: T('M120 112 L120 40', 16) },
+      { n: 'Kim giây', fn: 'Kim mảnh nhất, chạy nhanh nhất', c: 'dh-kim', at: [70, 112], tag: [16, 96], svg: '<line x1="120" y1="120" x2="44" y2="104" stroke="#e0453a" stroke-width="2"/>', hit: T('M112 118 L44 104', 14) },
+    ], order: [0, 1, 2] },
+  });
+
   // ----- Tiếng Anh 3 -----
   Object.assign(DEV, {
     face: { name: 'khuôn mặt', label: 'Bộ phận', w: 240, h: 250, ask: 'tiếng Việt là gì', extra: ['Hand', 'Face'], fnExtra: ['Tay', 'Chân'],
@@ -289,6 +312,9 @@
     plant: devSvg('plant', { tags: true }),
     light: devSvg('light', { tags: true }),
     face: devSvg('face', { tags: true }),
+    circle: devSvg('circle', { tags: true }),
+    box: devSvg('box', { tags: true }),
+    clock: devSvg('clock', { tags: true }),
     house: devSvg('house', { tags: true }),
     street: devSvg('street', { tags: true }),
     leaf: devSvg('leaf', { tags: true }),
