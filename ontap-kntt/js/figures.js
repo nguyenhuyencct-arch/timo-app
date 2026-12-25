@@ -91,6 +91,27 @@
     ], order: [0, 1, 2] },
     kb: { name: 'bàn phím', w: 346, h: 186, extra: ['Hàng phím chức năng', 'Hàng phím mũi tên'], deco: '<rect x="4" y="6" width="306" height="174" rx="10" fill="#4e5d7e"/>', parts: [] },
   };
+  // ----- Đạo đức 3 -----
+  Object.assign(DEV, {
+    light: { name: 'đèn tín hiệu giao thông', label: 'Đèn', w: 220, h: 260, ask: 'báo hiệu điều gì', extra: ['Đèn pha', 'Đèn đường'], fnExtra: ['Được đi nhanh hơn'],
+      deco: '<rect x="96" y="214" width="28" height="46" fill="#5b6475"/><rect x="66" y="14" width="88" height="204" rx="18" fill="#2f3542"/>', parts: [
+      { n: 'Đèn đỏ', fn: 'Dừng lại', c: 'gt-den', at: [110, 52], tag: [196, 40], svg: '<circle cx="110" cy="52" r="26" fill="#e53935"/>', hit: C(110, 52, 28) },
+      { n: 'Đèn vàng', fn: 'Chuẩn bị dừng lại, đi chậm', c: 'gt-den', at: [110, 116], tag: [196, 116], svg: '<circle cx="110" cy="116" r="26" fill="#ffb300"/>', hit: C(110, 116, 28) },
+      { n: 'Đèn xanh', fn: 'Được đi', c: 'gt-den', at: [110, 180], tag: [196, 192], svg: '<circle cx="110" cy="180" r="26" fill="#2bb24c"/>', hit: C(110, 180, 28) },
+    ], order: [0, 1, 2] },
+    street: { name: 'đường phố', label: 'Phần', w: 320, h: 250, ask: 'dùng để làm gì', extra: ['Dải phân cách'], fnExtra: ['Nơi để trẻ em chơi đùa'],
+      deco: '<rect x="0" y="0" width="320" height="250" fill="#dfe7d2"/>', parts: [
+      { n: 'Vỉa hè', fn: 'Phần đường dành cho người đi bộ', c: 'db-viahe', at: [40, 30], tag: [24, 14],
+        svg: '<rect x="0" y="0" width="320" height="58" fill="#e8d6b8"/><rect x="0" y="192" width="320" height="58" fill="#e8d6b8"/><line x1="0" y1="58" x2="320" y2="58" stroke="#a8916b" stroke-width="3"/><line x1="0" y1="192" x2="320" y2="192" stroke="#a8916b" stroke-width="3"/>', hit: R(0, 0, 320, 56) + R(0, 194, 110, 56) },
+      { n: 'Lòng đường', fn: 'Phần đường dành cho xe cộ đi lại, không được chơi đùa', c: 'db-longduong', at: [120, 165], tag: [24, 172],
+        svg: '<rect x="0" y="60" width="320" height="130" fill="#6b7280"/><line x1="0" y1="125" x2="320" y2="125" stroke="#fff" stroke-width="3" stroke-dasharray="16 12"/><rect x="34" y="92" width="44" height="22" rx="6" fill="#3d6ae0"/><circle cx="44" cy="116" r="5" fill="#222"/><circle cx="68" cy="116" r="5" fill="#222"/>', hit: R(0, 60, 150, 130) },
+      { n: 'Vạch kẻ đường cho người đi bộ', fn: 'Nơi người đi bộ sang đường an toàn', c: 'db-vachke', at: [220, 150], tag: [296, 132],
+        svg: `${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="190" y="${66 + i * 20}" width="60" height="11" fill="#fff"/>`).join('')}`, hit: R(186, 62, 68, 126) },
+      { n: 'Đèn tín hiệu cho người đi bộ', fn: 'Đèn hình người màu xanh thì được sang đường, màu đỏ thì đứng chờ', c: 'db-denbo', at: [282, 218], tag: [296, 238],
+        svg: '<rect x="276" y="200" width="6" height="44" fill="#444"/><rect x="266" y="180" width="26" height="40" rx="4" fill="#222"/><circle cx="279" cy="190" r="6" fill="#e53935"/><circle cx="279" cy="209" r="6" fill="#2bb24c"/>', hit: R(262, 176, 36, 70) },
+    ], order: [0, 1, 2, 3] },
+  });
+
   // ----- Tự nhiên và Xã hội 3 -----
   const BODY = '<circle cx="120" cy="46" r="32" fill="#ffe1c7" stroke="#e8b48f" stroke-width="2"/><rect x="106" y="76" width="28" height="26" fill="#ffe1c7"/>'
     + '<path d="M70 100 Q58 100 56 130 L54 272 Q54 294 80 294 L160 294 Q186 294 186 272 L184 130 Q182 100 170 100 Z" fill="#ffe1c7" stroke="#e8b48f" stroke-width="2"/>';
@@ -247,6 +268,8 @@
     remote: devSvg('remote', { tags: true }),
     pc: devSvg('pc', { tags: true }),
     plant: devSvg('plant', { tags: true }),
+    light: devSvg('light', { tags: true }),
+    street: devSvg('street', { tags: true }),
     leaf: devSvg('leaf', { tags: true }),
     digest: devSvg('digest', { tags: true }),
     circ: devSvg('circ', { tags: true }),
@@ -298,6 +321,8 @@
     FIG['folder-tree'] = S(250, 222, body, 'Cây thư mục: ổ D: chứa thư mục Truyen co tich và Truyen tranh; Truyen tranh chứa thư mục Co-nan, Do-re-mon, Trang Quynh và tệp Anh.jpg');
   })();
 
+  // Quốc kì (Đạo đức 3, Bài 1)
+  FIG.quocki = S(240, 160, '<rect x="0" y="0" width="240" height="160" fill="#da251d"/><polygon points="120,32 132.9,71.6 174.7,71.6 140.9,96.2 153.8,135.8 120,111.3 86.2,135.8 99.1,96.2 65.3,71.6 107.1,71.6" fill="#ffcd00"/>', 'Quốc kì Việt Nam: lá cờ đỏ, ở giữa có ngôi sao vàng năm cánh');
   // La bàn (Bài 26)
   FIG.compass = S(200, 200, `<circle cx="100" cy="100" r="86" fill="#fff8e1" stroke="#8a6d3b" stroke-width="5"/><circle cx="100" cy="100" r="70" fill="none" stroke="#d7c59a"/>
     ${[['B', 100, 40], ['N', 100, 172], ['Đ', 168, 106], ['T', 32, 106]].map(([t, x, y]) => `<text x="${x}" y="${y}" font-size="20" font-weight="800" text-anchor="middle" fill="${t === 'B' ? '#e53935' : '#2f3b55'}">${t}</text>`).join('')}
