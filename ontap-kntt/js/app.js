@@ -13,7 +13,6 @@
   // Các môn sẽ có sau (chưa có dữ liệu)
   const COMING = [
     { name: 'Toán', icon: '➗' }, { name: 'Tiếng Việt', icon: '📖' },
-    { name: 'Tiếng Anh', icon: '🔤' },
   ];
 
   // ---------- Lưu trữ ----------
@@ -105,9 +104,22 @@
     p[lid] = Math.max(p[lid] || 0, stars); all[sid] = p; store.set('prog', all);
   }
 
+  const word = (sub) => (sub && sub.lessonWord) || 'Bài';
+
   // ---------- Điều hướng ----------
   function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro })[screen](...args); }
+  // Nút 🔊 đọc tiếng Anh bằng giọng đọc có sẵn của trình duyệt (không cần mạng)
+  function speak(text) {
+    const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return false;
+    ss.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.8;
+    const v = ss.getVoices().find((x) => /^en[-_]US/i.test(x.lang)) || ss.getVoices().find((x) => /^en/i.test(x.lang));
+    if (v) u.voice = v;
+    ss.speak(u); return true;
+  }
   document.addEventListener('click', (e) => {
+    const sayEl = e.target.closest('.say');
+    if (sayEl) { if (!speak(sayEl.dataset.say || sayEl.textContent)) sayEl.classList.add('mute'); return; }
     const el = e.target.closest('[data-go]');
     if (!el || el.disabled) return;
     go(el.dataset.go, ...(el.dataset.args ? el.dataset.args.split('|') : []));
@@ -150,7 +162,7 @@
         </div>
         ${(sub.exams || []).length ? `<section class="exams"><h2>🏫 Đề kiểm tra định kì</h2><div class="exgrid">${sub.exams.map((ex) => {
           const h = (store.get('exams', {})[sid + ':' + ex.id] || [])[0];
-          return `<button class="exc" data-go="examIntro" data-args="${sid}|${ex.id}"><b>${ex.name}</b><span>Bài ${lessonOf(sub, ex.lessons[0]).no}–${lessonOf(sub, ex.lessons[ex.lessons.length - 1]).no}</span><small>${h ? `Lần gần nhất: ${fmt10(h.total)} điểm` : 'Chưa làm'}</small></button>`;
+          return `<button class="exc" data-go="examIntro" data-args="${sid}|${ex.id}"><b>${ex.name}</b><span>${word(sub)} ${lessonOf(sub, ex.lessons[0]).no}–${lessonOf(sub, ex.lessons[ex.lessons.length - 1]).no}</span><small>${h ? `Lần gần nhất: ${fmt10(h.total)} điểm` : 'Chưa làm'}</small></button>`;
         }).join('')}</div></section>` : ''}
         ${sub.parts.map((pt) => `
           <section class="part">
@@ -158,7 +170,7 @@
             ${sub.lessons.filter((l) => l.part === pt.id).map((l) => {
               const s = st[sid + ':' + l.id], pct = s && s.total ? Math.round((100 * s.right) / s.total) : null;
               return `<button class="les${p[l.id] ? ' done' : ''}" data-go="lesson" data-args="${sid}|${l.id}">
-                <span class="no">${l.no}</span><span class="lt">Bài ${l.no}. ${l.title}<small>${(() => { const g = learnedOf(sid, l.id).length, n = (l.learn || []).length; return `${g >= n && n ? '📖 Đã học' : g ? `📖 Học ${g}/${n} mục` : '📖 Chưa học'} · ${pct === null ? 'chưa luyện' : `đúng ${pct}%`}`; })()}</small></span><span class="st">${starStr(p[l.id] || 0)}</span></button>`;
+                <span class="no">${l.no}</span><span class="lt">${word(sub)} ${l.no}. ${l.title}<small>${(() => { const g = learnedOf(sid, l.id).length, n = (l.learn || []).length; return `${g >= n && n ? '📖 Đã học' : g ? `📖 Học ${g}/${n} mục` : '📖 Chưa học'} · ${pct === null ? 'chưa luyện' : `đúng ${pct}%`}`; })()}</small></span><span class="st">${starStr(p[l.id] || 0)}</span></button>`;
             }).join('')}
           </section>`).join('')}
         <p class="note">Câu hỏi do SaoÔn soạn theo nội dung từng bài trong sách, không phải tài liệu chính thức của Nhà xuất bản.</p>
@@ -180,11 +192,11 @@
     const idx = sub.lessons.indexOf(les), nextL = sub.lessons[idx + 1];
     const secs = les.learn || [], got = learnedOf(sid, lid), stars = progOf(sid)[lid] || 0;
     const allLearned = secs.length && secs.every((_, k) => got.includes(k));
-    $app.innerHTML = `${head(`Bài ${les.no}`, ['subject', sid])}
+    $app.innerHTML = `${head(`${word(sub)} ${les.no}`, ['subject', sid])}
       <main class="wrap">
         <section class="les-hero">
           <span class="chip">${sub.parts.find((p) => p.id === les.part).name}</span>
-          <h1>Bài ${les.no}. ${les.title}</h1>
+          <h1>${word(sub)} ${les.no}. ${les.title}</h1>
         </section>
         <section class="card stepcard${allLearned ? ' fin' : ' now'}">
           <div class="sc-h"><span class="sc-n">1</span><div><h2>📖 Học bài</h2><small>${got.length}/${secs.length} mục đã học</small></div></div>
@@ -207,7 +219,7 @@
   function practice(sub, les) {
     const sid = sub.id, nextL = sub.lessons[sub.lessons.indexOf(les) + 1];
     const qs = pickQuestions(les.questions.map((q) => ({ q, lessonId: les.id })), LESSON_LEN);
-    quiz(sub, `Bài ${les.no}`, qs, (right, total) => {
+    quiz(sub, `${word(sub)} ${les.no}`, qs, (right, total) => {
       const stars = starsFor(right, total);
       setStars(sid, les.id, stars);
       done(sub, right, total, `<p class="stars-big">${starStr(stars)}</p>`, [
@@ -227,7 +239,7 @@
     markLearned(sid, lid, k);
     const pool = sec.ask ? les.questions.filter((q) => q.c === sec.ask) : [];
     const q = pool.length ? build(pick(pool), les.id) : null;
-    $app.innerHTML = `${head(`Bài ${les.no} · Học bài`, ['lesson', `${sid}|${lid}`])}
+    $app.innerHTML = `${head(`${word(sub)} ${les.no} · Học bài`, ['lesson', `${sid}|${lid}`])}
       <main class="wrap">
         <div class="dots">${secs.map((_, j) => `<button class="dot${j === k ? ' cur' : j < k ? ' dn' : ''}" data-go="learn" data-args="${sid}|${lid}|${j}" aria-label="Mục ${j + 1}"></button>`).join('')}<span>Mục ${k + 1}/${secs.length}</span></div>
         <article class="card learn">
@@ -267,9 +279,9 @@
 
   function learnEnd(sub, les) {
     const sid = sub.id;
-    $app.innerHTML = `${head(`Bài ${les.no} · Học bài`, ['lesson', `${sid}|${les.id}`])}
+    $app.innerHTML = `${head(`${word(sub)} ${les.no} · Học bài`, ['lesson', `${sid}|${les.id}`])}
       <main class="wrap">
-        <section class="card center"><div class="big">🎓</div><h1>Em đã học xong Bài ${les.no}!</h1><p>Đọc lại phần tóm tắt rồi luyện tập để nhận sao nhé.</p></section>
+        <section class="card center"><div class="big">🎓</div><h1>Em đã học xong ${word(sub)} ${les.no}!</h1><p>Đọc lại phần tóm tắt rồi luyện tập để nhận sao nhé.</p></section>
         <section class="card"><h2 class="kh">💡 Kiến thức cần nhớ</h2><ul class="sum">${les.summary.map((x) => `<li>${x}</li>`).join('')}</ul></section>
         <button class="btn main wide" id="start">✏️ Luyện tập ${Math.min(LESSON_LEN, les.questions.length)} câu →</button>
         <button class="btn ghost wide" data-go="lesson" data-args="${sid}|${les.id}">Về trang bài học</button>
@@ -368,7 +380,7 @@
       <main class="wrap"><section class="card">
         <h1>📝 ${label}</h1>
         <ul class="sum">
-          <li><b>${TEST_LEN} câu</b> lấy ngẫu nhiên từ ${lessons.length} bài: ${lessons.map((l) => `Bài ${l.no}`).join(', ')}.</li>
+          <li><b>${TEST_LEN} câu</b> lấy ngẫu nhiên từ ${lessons.length} bài: ${lessons.map((l) => `${word(sub)} ${l.no}`).join(', ')}.</li>
           <li>Chấm theo <b>thang điểm 10</b>. Mỗi lần làm là một đề khác.</li>
           <li>Làm xong mới xem đáp án và giải thích.</li>
         </ul>
@@ -429,7 +441,7 @@
           ${qs.map((q, k) => {
             const a = answers[k], ok = a !== undefined && q.opts[a] === q.ans;
             const les = lessonOf(sub, q.lessonId);
-            return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· Bài ${les.no}</small></summary>
+            return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· ${word(sub)} ${les.no}</small></summary>
               <div class="qt">${q.q}</div>${figBox(q)}${q.t === 'tap' ? answerHTML(q, { lock: true, ok: q.opts.indexOf(q.ans), no: a }) : ''}
               <p>Em chọn: <b>${a === undefined ? 'bỏ trống' : q.opts[a]}</b>${ok ? '' : ` · Đáp án: <b>${q.ans}</b>`}</p><p class="ex"><b>Giải thích:</b> ${q.e}</p></details>`;
           }).join('')}
@@ -466,7 +478,7 @@
         <section class="card">
           <span class="chip">Đề kiểm tra định kì</span>
           <h1>📝 Đề kiểm tra ${ex.name}</h1>
-          <p>Môn ${sub.name} 3 · Thời gian <b>${F.minutes} phút</b> · Phạm vi: ${ex.lessons.map((id) => `Bài ${lessonOf(sub, id).no}`).join(', ')}.</p>
+          <p>Môn ${sub.name} 3 · Thời gian <b>${F.minutes} phút</b> · Phạm vi: ${ex.lessons.map((id) => `${word(sub)} ${lessonOf(sub, id).no}`).join(', ')}.</p>
           <div class="pairs">
             <div><b>Phần I. Trắc nghiệm (${fmt10(F.mcq * F.mcqPoint)} điểm)</b><span>${F.mcq} câu, mỗi câu ${fmt10(F.mcqPoint)} điểm. App tự chấm.</span></div>
             <div><b>Phần II. Tự luận (${fmt10(F.essays * F.essayPoint)} điểm)</b><span>${F.essays} câu, mỗi câu ${fmt10(F.essayPoint)} điểm. Bé viết câu trả lời; <b>bố mẹ chấm</b> theo đáp án gợi ý.</span></div>
@@ -555,7 +567,7 @@
               <div class="acts"><button class="btn main" data-go="examIntro" data-args="${sub.id}|${ex.id}">Làm đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}</div></section>
             <h2 class="sec">Phần II. Tự luận — bố mẹ chấm</h2>
             ${essays.map((e, k) => `<article class="card essay-g">
-              <div class="qt">Câu ${qs.length + k + 1}. ${e.q} <small class="mut">(Bài ${lessonOf(sub, e.lessonId).no})</small></div>
+              <div class="qt">Câu ${qs.length + k + 1}. ${e.q} <small class="mut">(${word(sub)} ${lessonOf(sub, e.lessonId).no})</small></div>
               <p class="mine"><b>Bài làm của em:</b> ${written[k].trim() ? written[k].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') : '<i>(bỏ trống — bé có thể trả lời miệng)</i>'}</p>
               <p class="key"><b>Đáp án gợi ý:</b> ${e.g}</p>
               <div class="marks">Cho điểm: ${[0, 0.25, 0.5, 0.75, 1].map((m) => `<button class="mk${marks[k] === m ? ' on' : ''}" data-e="${k}" data-m="${m}">${fmt10(m)}</button>`).join('')}</div>
@@ -563,7 +575,7 @@
             <h2 class="sec">Phần I. Trắc nghiệm — xem lại</h2>
             ${qs.map((q, k) => {
               const a = answers[k], ok = a !== undefined && q.opts[a] === q.ans;
-              return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· Bài ${lessonOf(sub, q.lessonId).no}</small></summary>
+              return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· ${word(sub)} ${lessonOf(sub, q.lessonId).no}</small></summary>
                 <div class="qt">${q.q}</div>${figBox(q)}${q.t === 'tap' ? answerHTML(q, { lock: true, ok: q.opts.indexOf(q.ans), no: a }) : ''}
                 <p>Em chọn: <b>${a === undefined ? 'bỏ trống' : q.opts[a]}</b>${ok ? '' : ` · Đáp án: <b>${q.ans}</b>`}</p><p class="ex"><b>Giải thích:</b> ${q.e}</p></details>`;
             }).join('')}

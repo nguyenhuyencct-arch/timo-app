@@ -6,6 +6,7 @@ Hiện có 2 môn:
 - **Tin học 3**: 16 bài theo 6 chủ đề, 307 câu hỏi (65 câu khái niệm; 36 câu chỉ vào bộ phận của máy tính, chuột, bàn phím), 4 đề định kì, 34 câu tự luận.
 - **Tự nhiên và Xã hội 3**: 24 bài theo 6 chủ đề (bài ôn tập dùng chức năng kiểm tra chủ đề), 19 ảnh thật từ Wikimedia Commons (ghi rõ tác giả, giấy phép), 463 câu hỏi (khái niệm; chỉ vào bộ phận của cây, lá, cơ quan tiêu hoá, tuần hoàn, thần kinh, quả địa cầu, đới khí hậu), 4 đề định kì, 41 câu tự luận.
 - **Đạo đức 3**: 10 bài theo 8 chủ đề, 184 câu hỏi (tình huống ứng xử, khái niệm; chỉ vào vỉa hè, vạch kẻ đường, đèn tín hiệu giao thông), hình Quốc kì, 4 đề định kì, 20 câu tự luận.
+- **Tiếng Anh 3** (Global Success): 20 unit theo 4 phần, mỗi unit có Từ vựng – Mẫu câu – Ghi nhớ với nút 🔊 nghe phát âm (giọng đọc của trình duyệt, không cần mạng), 620 câu hỏi (nghĩa từ, câu đáp phù hợp, ngữ pháp, nghĩa mẫu câu; chỉ vào bộ phận khuôn mặt, các phòng trong nhà), 4 đề định kì, 40 câu tự luận.
 
 ## Có gì
 - **Danh sách bài** chia theo Phần 1 (Công nghệ và đời sống) và Phần 2 (Thủ công kĩ thuật), có sao cho từng bài.
@@ -27,6 +28,7 @@ Hiện có 2 môn:
 - `data/cong-nghe-3-khainiem.js` – câu hỏi định nghĩa, khái niệm (gắn `k: 1`).
 - `data/tnxh-3*.js` – môn Tự nhiên và Xã hội 3.
 - `data/dao-duc-3*.js` – môn Đạo đức 3.
+- `data/tieng-anh-3*.js` – môn Tiếng Anh 3: dữ liệu từng unit (từ vựng, mẫu câu, ghi nhớ) nằm trong `tieng-anh-3.js`, các tệp còn lại sinh câu hỏi, phần học và đề từ đó. Thuộc tính `lessonWord: 'Unit'` đổi chữ "Bài" thành "Unit".
 - `data/tin-hoc-3*.js` – môn Tin học 3, cùng cấu trúc 5 tệp như Công nghệ. Thêm môn mới: tạo 5 tệp tương tự, thêm thẻ `<script>` vào `index.html` và một dòng vào `tests/data.test.js`.
 - `js/figures.js` – hình SVG. `js/app.js` – giao diện. `css/app.css`.
 - Thêm môn mới: tạo file `data/<mon>.js` cùng cấu trúc rồi thêm thẻ `<script>` vào `index.html`.

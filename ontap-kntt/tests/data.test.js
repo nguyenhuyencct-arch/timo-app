@@ -7,6 +7,7 @@ const SUBJECTS = [
   { file: 'tin-hoc-3', lessons: 16, taps: 4 + 3 + 5 },
   { file: 'tnxh-3', lessons: 24, taps: 3 + 5 + 7 + 4 + 3 + 5 + 3 },
   { file: 'dao-duc-3', lessons: 10, taps: 4 + 3 },
+  { file: 'tieng-anh-3', lessons: 20, taps: 5 + 4 },
 ];
 
 for (const cfg of SUBJECTS) {

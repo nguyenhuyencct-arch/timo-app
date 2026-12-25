@@ -91,6 +91,25 @@
     ], order: [0, 1, 2] },
     kb: { name: 'bàn phím', w: 346, h: 186, extra: ['Hàng phím chức năng', 'Hàng phím mũi tên'], deco: '<rect x="4" y="6" width="306" height="174" rx="10" fill="#4e5d7e"/>', parts: [] },
   };
+  // ----- Tiếng Anh 3 -----
+  Object.assign(DEV, {
+    face: { name: 'khuôn mặt', label: 'Bộ phận', w: 240, h: 250, ask: 'tiếng Việt là gì', extra: ['Hand', 'Face'], fnExtra: ['Tay', 'Chân'],
+      deco: '<rect x="96" y="200" width="48" height="40" fill="#f2c39b"/><path d="M50 250 Q120 205 190 250 Z" fill="#5b8de0"/><ellipse cx="120" cy="118" rx="64" ry="80" fill="#f6cfab"/>', parts: [
+      { n: 'Hair', fn: 'Tóc', c: 'u4-tu', at: [120, 40], tag: [210, 28], svg: '<path d="M56 116 Q50 22 120 22 Q190 22 184 116 Q176 62 120 58 Q64 62 56 116 Z" fill="#4a3426"/>', hit: R(54, 18, 132, 46) },
+      { n: 'Eyes', fn: 'Mắt', c: 'u4-tu', at: [146, 108], tag: [214, 96], svg: '<ellipse cx="96" cy="108" rx="11" ry="8" fill="#fff" stroke="#333" stroke-width="2"/><ellipse cx="144" cy="108" rx="11" ry="8" fill="#fff" stroke="#333" stroke-width="2"/><circle cx="96" cy="108" r="5" fill="#2b2b2b"/><circle cx="144" cy="108" r="5" fill="#2b2b2b"/>', hit: R(80, 96, 80, 24) },
+      { n: 'Ears', fn: 'Tai', c: 'u4-tu', at: [56, 124], tag: [22, 150], svg: '<ellipse cx="58" cy="124" rx="11" ry="18" fill="#f2c39b" stroke="#d9a47c" stroke-width="2"/><ellipse cx="182" cy="124" rx="11" ry="18" fill="#f2c39b" stroke="#d9a47c" stroke-width="2"/>', hit: R(44, 104, 26, 42) + R(170, 104, 26, 42) },
+      { n: 'Nose', fn: 'Mũi', c: 'u4-tu', at: [120, 136], tag: [214, 150], svg: '<path d="M120 116 L111 142 Q120 148 129 142 Z" fill="#e8ab83"/>', hit: R(106, 114, 28, 36) },
+      { n: 'Mouth', fn: 'Miệng', c: 'u4-tu', at: [120, 170], tag: [214, 196], svg: '<path d="M98 164 Q120 186 142 164 Q120 172 98 164 Z" fill="#d9534f"/>', hit: R(94, 158, 52, 26) },
+    ], order: [0, 1, 2, 3, 4] },
+    house: { name: 'ngôi nhà', label: 'Phòng', w: 320, h: 250, ask: 'tiếng Việt là gì', extra: ['Garden', 'School'], fnExtra: ['Khu vườn', 'Trường học'],
+      deco: '<polygon points="20,92 160,14 300,92" fill="#e0453a"/><rect x="30" y="90" width="260" height="150" fill="#fff4e0" stroke="#8a6d4b" stroke-width="3"/><line x1="160" y1="90" x2="160" y2="240" stroke="#8a6d4b" stroke-width="3"/><line x1="30" y1="165" x2="290" y2="165" stroke="#8a6d4b" stroke-width="3"/>', parts: [
+      { n: 'Bedroom', fn: 'Phòng ngủ', c: 'u13-tu', at: [96, 140], tag: [14, 104], svg: '<rect x="50" y="122" width="72" height="30" rx="4" fill="#7fa7ef"/><rect x="50" y="114" width="22" height="14" rx="3" fill="#fff" stroke="#7fa7ef"/><rect x="48" y="150" width="78" height="8" fill="#8a6d4b"/>', hit: R(32, 92, 126, 72) },
+      { n: 'Bathroom', fn: 'Nhà tắm', c: 'u13-tu', at: [230, 140], tag: [306, 104], svg: '<path d="M190 130 H270 V140 Q270 158 250 158 H210 Q190 158 190 140 Z" fill="#cfe6ff" stroke="#6b9ad6" stroke-width="2"/><rect x="258" y="104" width="6" height="26" fill="#9aa"/><circle cx="214" cy="122" r="4" fill="#bfe3ff"/><circle cx="226" cy="116" r="3" fill="#bfe3ff"/>', hit: R(162, 92, 126, 72) },
+      { n: 'Living room', fn: 'Phòng khách', c: 'u13-tu', at: [96, 212], tag: [14, 236], svg: '<rect x="48" y="196" width="80" height="28" rx="8" fill="#f0a35e"/><rect x="44" y="190" width="14" height="36" rx="6" fill="#d98a43"/><rect x="118" y="190" width="14" height="36" rx="6" fill="#d98a43"/><rect x="70" y="174" width="36" height="16" fill="#333"/>', hit: R(32, 167, 126, 72) },
+      { n: 'Kitchen', fn: 'Phòng bếp', c: 'u13-tu', at: [230, 212], tag: [306, 236], svg: '<rect x="186" y="196" width="90" height="38" fill="#c8ccd6"/><circle cx="208" cy="196" r="9" fill="#555"/><circle cx="236" cy="196" r="9" fill="#555"/><rect x="226" y="176" width="30" height="16" rx="3" fill="#e0453a"/>', hit: R(162, 167, 126, 72) },
+    ], order: [0, 1, 2, 3] },
+  });
+
   // ----- Đạo đức 3 -----
   Object.assign(DEV, {
     light: { name: 'đèn tín hiệu giao thông', label: 'Đèn', w: 220, h: 260, ask: 'báo hiệu điều gì', extra: ['Đèn pha', 'Đèn đường'], fnExtra: ['Được đi nhanh hơn'],
@@ -269,6 +288,8 @@
     pc: devSvg('pc', { tags: true }),
     plant: devSvg('plant', { tags: true }),
     light: devSvg('light', { tags: true }),
+    face: devSvg('face', { tags: true }),
+    house: devSvg('house', { tags: true }),
     street: devSvg('street', { tags: true }),
     leaf: devSvg('leaf', { tags: true }),
     digest: devSvg('digest', { tags: true }),
