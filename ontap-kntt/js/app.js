@@ -36,7 +36,10 @@
   function build(q, lessonId, rnd) {
     if (q.t === 'tf') return { ...q, lessonId, opts: ['Đúng', 'Sai'], ans: q.a ? 'Đúng' : 'Sai' };
     if (q.t === 'tap') { const names = DV.DEV[q.dev].parts.map((p) => p.n); return { ...q, lessonId, opts: names, ans: names[q.part] }; }
-    return { ...q, lessonId, opts: shuffle(q.o, rnd), ans: q.o[0] };
+    // Vị trí đáp án luôn trộn ngẫu nhiên mỗi lần hiện câu (kể cả đề số cố định) để bé không nhớ "câu này chọn B".
+    // Vẫn gọi shuffle với rnd để bộ câu của đề số cố định không đổi.
+    if (rnd !== Math.random) shuffle(q.o, rnd);
+    return { ...q, lessonId, opts: shuffle(q.o), ans: q.o[0] };
   }
   /** Mã nhận diện câu hỏi (cùng đề nhưng khác hình vẫn là câu khác). */
   const qid = (q) => q.q + '|' + (q.fig || q.pic || '') + '|' + (q.part !== undefined ? q.part : '');
@@ -74,7 +77,9 @@
       for (const g of groups) { if (g[round] && out.length < n) { out.push(g[round]); added = true; } }
       if (!added) break;
     }
-    return (keepOrder ? out : shuffle(out, rnd)).map((it) => build(it.q, it.lessonId, rnd));
+    let res = keepOrder ? out : shuffle(out, rnd);
+    if (!keepOrder && rnd !== Math.random) res = shuffle(res); // đề số cố định: giữ bộ câu, trộn lại thứ tự câu
+    return res.map((it) => build(it.q, it.lessonId, rnd));
   }
   /** Một câu khác cùng ý kiến thức (nếu có), tránh câu vừa hỏi. */
   function similar(sub, q) {
@@ -488,7 +493,7 @@
             <div><b>Phần I. Trắc nghiệm (${fmt10(F.mcq * F.mcqPoint)} điểm)</b><span>${F.mcq} câu, mỗi câu ${fmt10(F.mcqPoint)} điểm. App tự chấm.</span></div>
             <div><b>Phần II. Tự luận (${fmt10(F.essays * F.essayPoint)} điểm)</b><span>${F.essays} câu, mỗi câu ${fmt10(F.essayPoint)} điểm. Bé viết câu trả lời; <b>bố mẹ chấm</b> theo đáp án gợi ý.</span></div>
           </div>
-          <p class="note">Hết giờ, bài tự động nộp. Mỗi đề số 1–${F.fixed} luôn giống nhau, để làm lại và so sánh điểm; "Đề ngẫu nhiên" mỗi lần một khác.</p>
+          <p class="note">Hết giờ, bài tự động nộp. Mỗi đề số 1–${F.fixed} luôn cùng một bộ câu hỏi để làm lại và so sánh điểm, nhưng thứ tự câu và vị trí đáp án được trộn lại mỗi lần làm; "Đề ngẫu nhiên" mỗi lần một bộ câu khác.</p>
         </section>
         <h2 class="sec">Chọn đề</h2>
         <div class="degrid">
