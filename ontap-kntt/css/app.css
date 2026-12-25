@@ -144,3 +144,20 @@ textarea:focus{outline:none;border-color:var(--pri)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .passage{background:#2b2414;border-color:#6b5420}:root:not([data-theme=light]) .passage summary,:root:not([data-theme=light]) .passage .pmeta{color:#f0c060}:root:not([data-theme=light]) .passage .pwords{color:#ccc}}
 [data-theme=dark] .passage{background:#2b2414;border-color:#6b5420}[data-theme=dark] .passage summary,[data-theme=dark] .passage .pmeta{color:#f0c060}[data-theme=dark] .passage .pwords{color:#ccc}
 .who{font-size:14px;margin-top:6px}.who a{color:var(--pri);font-weight:700}
+
+/* Điểm Vika */
+.grade.pt{border:0;color:#fff;font-weight:700;white-space:nowrap}
+.ptcard{width:100%;display:flex;align-items:center;gap:14px;text-align:left}
+.lvi{font-size:36px;line-height:1}.lvb{flex:1;min-width:0}.lvb small,.lvs small{display:block;font-size:13px;color:var(--mut)}
+.lvp{display:block;height:8px;margin:6px 0 4px;background:var(--line);border-radius:99px;overflow:hidden}.lvp i{display:block;height:100%;background:var(--star);border-radius:99px}
+.lvs{text-align:right;white-space:nowrap}
+.rules{list-style:none;padding:0;margin:8px 0 0}.rules li{display:flex;justify-content:space-between;gap:12px;padding:8px 6px;border-bottom:1px dashed var(--line)}.rules li:last-child{border:0}.rules b{color:var(--pri);white-space:nowrap}
+.rules .cur{background:var(--bg);border-radius:10px;font-weight:700}
+.gain{font-weight:700;margin:6px 0}.gain small{display:block;font-weight:400;color:var(--mut)}
+.slow{font-weight:600}
+.toasts{position:fixed;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+.toast{background:#1d2540;color:#fff;border-radius:99px;padding:9px 18px;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:pop .2s ease-out}
+.toast.up{background:var(--star);color:#3a2900;font-size:18px}.toast.minus{background:var(--no)}
+@keyframes pop{from{transform:translateY(12px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}}
+@media (max-width:420px){.ptcard{flex-wrap:wrap}.lvs{width:100%;text-align:left;display:flex;gap:8px;align-items:baseline}.lvs small{margin-left:auto}}

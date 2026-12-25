@@ -22,6 +22,8 @@ Hiện có 2 môn:
 - **Kiểm tra** 20 câu (Phần 1, Phần 2 hoặc cả năm), chấm thang điểm 10, xem lại bài làm.
 - Tiến độ lưu trên trình duyệt (localStorage).
 
+- **Điểm Vika**: thưởng khi trả lời đúng, sửa câu sai, học xong bài, đạt 3 sao, làm bài kiểm tra và đủ 10 câu mỗi ngày; chuỗi ngày học, 6 cấp. Sai không bị trừ, chỉ trừ khi bấm bừa. Tách biệt với điểm 10 và sao. Mức điểm chỉnh ở đầu `js/points.js`, test ở `tests/points.test.js`.
+
 ## Cấu trúc
 - `data/cong-nghe-3.js` – bài học, kiến thức cần nhớ, câu hỏi (nhóm theo mã ý kiến thức `c`).
 - `data/cong-nghe-3-hoc.js` – nội dung phần Học bài, chia theo mục.

@@ -129,9 +129,11 @@
     store.set('stats', st);
     const weak = store.get('weak', {});
     const key = sub.id + ':' + q.c;
+    let cleared = false;
     if (!ok) weak[key] = { s: sub.id, l: q.lessonId, c: q.c, need: MASTER, last: qid(q), n: ((weak[key] && weak[key].n) || 0) + 1 };
-    else if (weak[key]) { weak[key].need--; weak[key].last = qid(q); if (weak[key].need <= 0) delete weak[key]; }
+    else if (weak[key]) { weak[key].need--; weak[key].last = qid(q); if (weak[key].need <= 0) { delete weak[key]; cleared = true; } }
     store.set('weak', weak);
+    return cleared;
   }
   const weakOf = (sid) => Object.values(store.get('weak', {})).filter((w) => w.s === sid);
   const progOf = (sid) => store.get('prog', {})[sid] || {};
@@ -142,8 +144,58 @@
 
   const word = (sub) => (sub && sub.lessonWord) || 'Bài';
 
+  // ---------- Điểm Vika (cách tính ở js/points.js) ----------
+  const PT = window.ONTAP_POINTS, R = PT.RULES;
+  const points = () => PT.open(store.get('pts', null), PT.dayNo());
+  /** Đọc điểm, thay đổi bằng fn (trả về số điểm cộng/trừ), lưu lại và báo cho bé. */
+  function award(fn, why) {
+    const s = points(), n = fn(s) || 0, r = n ? PT.add(s, n) : { n: 0 };
+    store.set('pts', s);
+    const el = document.getElementById('ptn'); if (el) el.textContent = s.total;
+    if (r.up) toast(`${r.up.icon} Lên cấp <b>${r.up.name}</b>!`, 'up');
+    else if (r.n && why) toast(`${r.n > 0 ? '+' : '−'}${Math.abs(r.n)} điểm Vika · ${why}`, r.n > 0 ? '' : 'minus');
+    return r.n;
+  }
+  /** Ghi nhận n câu vừa trả lời; đủ chỉ tiêu ngày thì thưởng. */
+  const countAnswers = (n) => (n ? award((s) => PT.answered(s, n), `đủ ${R.dailyGoal} câu hôm nay 🔥`) : 0);
+  let toastBox = null;
+  function toast(html, cls) {
+    if (!toastBox) { toastBox = document.createElement('div'); toastBox.className = 'toasts'; toastBox.setAttribute('role', 'status'); document.body.appendChild(toastBox); }
+    const t = document.createElement('div'); t.className = 'toast ' + (cls || ''); t.innerHTML = html; toastBox.appendChild(t);
+    setTimeout(() => t.remove(), cls === 'up' ? 4500 : 2400);
+  }
+  const gainLine = (n, key) => `<p class="gain">💎 ${n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0'} điểm Vika${n === 0 && key && points().day.plays[key] > 2 ? ' <small>Hôm nay em đã làm phần này rồi, thử phần khác để có thêm điểm nhé.</small>' : ''}</p>`;
+  function pointsCard() {
+    const s = points(), lv = PT.levelOf(s), st = PT.streakNow(s), n = Math.min(s.day.n, R.dailyGoal);
+    return `<button class="card ptcard" data-go="pointsInfo">
+      <span class="lvi" aria-hidden="true">${lv.icon}</span>
+      <span class="lvb"><b>${lv.name}</b> · 💎 ${s.total} điểm
+        <span class="lvp"><i style="width:${lv.pct}%"></i></span>
+        <small>${lv.next ? `Còn ${lv.next.left} điểm nữa lên ${lv.next.name}` : 'Em đã đạt cấp cao nhất!'}</small></span>
+      <span class="lvs">🔥 <b>${st}</b> ngày<small>${n >= R.dailyGoal ? 'Hôm nay: xong ✓' : `Hôm nay: ${n}/${R.dailyGoal} câu`}</small></span></button>`;
+  }
+  function pointsInfo() {
+    const s = points(), lv = PT.levelOf(s), row = (a, b) => `<li><span>${a}</span><b>${b}</b></li>`;
+    $app.innerHTML = `${head('Điểm Vika', ['home'])}
+      <main class="wrap">${pointsCard()}
+        <section class="card"><h2>⭐ Em được thưởng khi</h2><ul class="rules">
+          ${row('Trả lời đúng một câu luyện tập', '+' + R.right)}${row('Làm sai, rồi làm đúng câu khác cùng ý', '+' + R.redo)}
+          ${row('Ôn xong một ý từng làm sai', '+' + R.clear)}${row('Đọc và học xong một bài lần đầu', '+' + R.learn)}
+          ${row('Đạt 3 sao một bài lần đầu', '+' + R.star3)}${row('Bài kiểm tra ' + TEST_LEN + ' câu', 'điểm × ' + R.testX)}
+          ${row('Đề định kì (phần trắc nghiệm)', 'điểm × ' + R.examX)}${row('Làm đủ ' + R.dailyGoal + ' câu trong ngày', '+' + R.daily)}</ul></section>
+        <section class="card"><h2>🧭 Em cần nhớ</h2><ul class="sum">
+          <li>Trả lời sai <b>không bị trừ điểm</b>. Đọc giải thích rồi thử câu khác nhé.</li>
+          <li>Bấm bừa sai ${R.rushRun} câu liền thì bị trừ ${R.rushFine} điểm và nghỉ ${R.rushWait} giây.</li>
+          <li>Làm lại cùng một bài trong ngày: lần 2 được nửa điểm, từ lần 3 không có điểm.</li>
+          <li>Chuỗi 🔥 tăng mỗi ngày em làm đủ ${R.dailyGoal} câu. Mỗi tuần được nghỉ 1 ngày mà không mất chuỗi.</li>
+          <li>Điểm Vika không ảnh hưởng tới điểm 10 và sao của bài.</li></ul></section>
+        <section class="card"><h2>🏅 Các cấp</h2><ul class="rules">${PT.LEVELS.map(([at, name, ic], k) => `<li class="${k === lv.i ? 'cur' : ''}"><span>${ic} ${name}${k === lv.i ? ' · em đang ở đây' : ''}</span><b>${at.toLocaleString('vi-VN')}</b></li>`).join('')}</ul>
+          <p class="note">Chuỗi dài nhất của em: ${s.streak.best} ngày.</p></section>
+      </main>`;
+  }
+
   // ---------- Điều hướng ----------
-  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro })[screen](...args); }
+  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro, pointsInfo })[screen](...args); }
   // Nút 🔊 đọc tiếng Anh bằng giọng đọc có sẵn của trình duyệt (không cần mạng)
   function speak(text) {
     const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return false;
@@ -160,7 +212,7 @@
     if (!el || el.disabled) return;
     go(el.dataset.go, ...(el.dataset.args ? el.dataset.args.split('|') : []));
   });
-  const head = (title, back) => `<div class="topbar"><div class="tb-in">${back ? `<button class="back" data-go="${back[0]}" data-args="${back[1] || ''}" aria-label="Quay lại">←</button>` : '<span class="logo" aria-hidden="true">★</span>'}<b>${title}</b><span class="grade">Lớp 3</span></div></div>`;
+  const head = (title, back) => `<div class="topbar"><div class="tb-in">${back ? `<button class="back" data-go="${back[0]}" data-args="${back[1] || ''}" aria-label="Quay lại">←</button>` : '<span class="logo" aria-hidden="true">★</span>'}<b>${title}</b><button class="grade pt" data-go="pointsInfo" aria-label="Xem điểm Vika">💎 <span id="ptn">${points().total}</span></button><span class="grade">Lớp 3</span></div></div>`;
 
   // ---------- Bài đọc ghim phía trên câu hỏi (Tiếng Việt) ----------
   let passOpen = true;
@@ -185,6 +237,7 @@
           <p>Chọn môn học. Mỗi bài có phần kiến thức cần nhớ và câu hỏi ôn tập kèm lời giải.</p>
           ${SRV ? `<p class="who">👋 Chào <b>${String(SRV.name).replace(/[<>&"]/g, '')}</b> · kết quả được lưu vào tài khoản ${SRV.provider} · <a href="/logout">Đăng xuất</a></p>` : ''}
         </section>
+        ${pointsCard()}
         <div class="subjects">
           ${SUBJECTS.map((s) => {
             const p = progOf(s.id), done = s.lessons.filter((l) => p[l.id] > 0).length;
@@ -270,24 +323,28 @@
   function practice(sub, les) {
     const sid = sub.id, nextL = sub.lessons[sub.lessons.indexOf(les) + 1];
     const qs = pickQuestions(les.questions.map((q) => ({ q, lessonId: les.id })), LESSON_LEN);
-    quiz(sub, `${word(sub)} ${les.no}`, qs, (right, total) => {
-      const stars = starsFor(right, total);
+    quiz(sub, `${word(sub)} ${les.no}`, qs, (right, total, gained) => {
+      const stars = starsFor(right, total), had = progOf(sid)[les.id] || 0;
       setStars(sid, les.id, stars);
-      done(sub, right, total, `<p class="stars-big">${starStr(stars)}</p>`, [
+      if (stars === 3 && had < 3) gained += award((s) => PT.once(s, `star:${sid}:${les.id}`, R.star3), 'đạt 3 sao ★★★');
+      done(sub, right, total, `<p class="stars-big">${starStr(stars)}</p>${gainLine(gained, `${sid}:${les.id}`)}`, [
         ['lesson', `${sid}|${les.id}`, 'Về bài học'],
         ...(nextL ? [['lesson', `${sid}|${nextL.id}`, `Bài tiếp: ${nextL.title}`]] : []),
         ['subject', sid, 'Về danh sách bài'],
       ], ['lesson', `${sid}|${les.id}`]);
-    }, ['lesson', `${sid}|${les.id}`]);
+    }, ['lesson', `${sid}|${les.id}`], { key: `${sid}:${les.id}` });
   }
 
   // ---------- Học từng mục ----------
+  let reading = { id: '', t: 0, seen: new Set() }; // đo thời gian đọc để không thưởng khi chỉ lướt qua
   function learn(sid, lid, k) {
     const sub = byId(sid), les = sub && lessonOf(sub, lid); if (!les) return home();
     const secs = les.learn || []; k = +k;
     if (k >= secs.length) return learnEnd(sub, les);
     const sec = secs[k];
     markLearned(sid, lid, k);
+    if (reading.id !== `${sid}:${lid}`) reading = { id: `${sid}:${lid}`, t: Date.now(), seen: new Set() };
+    reading.seen.add(k);
     const pool = sec.ask ? les.questions.filter((q) => q.c === sec.ask) : [];
     const q = pool.length ? build(pick(pool), les.id) : null;
     $app.innerHTML = `${head(`${word(sub)} ${les.no} · Học bài`, ['lesson', `${sid}|${lid}`])}
@@ -329,10 +386,15 @@
   }
 
   function learnEnd(sub, les) {
-    const sid = sub.id;
+    const sid = sub.id, key = `learn:${sid}:${les.id}`;
+    const all = (les.learn || []).every((_, k) => learnedOf(sid, les.id).includes(k)), had = points().once[key];
+    const read = reading.id === `${sid}:${les.id}` && Date.now() - reading.t >= R.readMs * reading.seen.size;
+    const gained = all && read ? award((s) => PT.once(s, key, R.learn), 'học xong bài') : 0;
+    reading = { id: '', t: 0, seen: new Set() };
+    const learnNote = gained ? gainLine(gained) : had ? '' : `<p class="gain"><small>${all ? 'Em đọc hơi nhanh. Đọc kĩ lại các mục' : 'Em học đủ tất cả các mục'} để nhận ${R.learn} điểm Vika nhé.</small></p>`;
     $app.innerHTML = `${head(`${word(sub)} ${les.no} · Học bài`, ['lesson', `${sid}|${les.id}`])}
       <main class="wrap">
-        <section class="card center"><div class="big">🎓</div><h1>Em đã học xong ${word(sub)} ${les.no}!</h1><p>Đọc lại phần tóm tắt rồi luyện tập để nhận sao nhé.</p></section>
+        <section class="card center"><div class="big">🎓</div><h1>Em đã học xong ${word(sub)} ${les.no}!</h1><p>Đọc lại phần tóm tắt rồi luyện tập để nhận sao nhé.</p>${learnNote}</section>
         <section class="card"><h2 class="kh">💡 Kiến thức cần nhớ</h2><ul class="sum">${les.summary.map((x) => `<li>${x}</li>`).join('')}</ul></section>
         <button class="btn main wide" id="start">✏️ Luyện tập ${Math.min(LESSON_LEN, les.questions.length)} câu →</button>
         <button class="btn ghost wide" data-go="lesson" data-args="${sid}|${les.id}">Về trang bài học</button>
@@ -347,18 +409,19 @@
     const pool = lessons.flatMap((l) => l.questions.filter((q) => q.k).map((q) => ({ q, lessonId: l.id })));
     const back = lid === 'all' ? ['subject', sid] : ['lesson', `${sid}|${lid}`];
     const qs = pickQuestions(pool, lid === 'all' ? 15 : pool.length);
-    quiz(sub, '📘 Ôn khái niệm', qs, (right, total) => done(sub, right, total, '', [
-      ['concepts', `${sid}|${lid}`, 'Ôn lượt khác'], [back[0], back[1], lid === 'all' ? 'Về danh sách bài' : 'Về bài học']], back), back);
+    quiz(sub, '📘 Ôn khái niệm', qs, (right, total, gained) => done(sub, right, total, gainLine(gained, `kn:${sid}:${lid}`), [
+      ['concepts', `${sid}|${lid}`, 'Ôn lượt khác'], [back[0], back[1], lid === 'all' ? 'Về danh sách bài' : 'Về bài học']], back), back, { key: `kn:${sid}:${lid}` });
   }
 
   // ---------- Bộ chạy câu hỏi ----------
-  function quiz(sub, title, qs, onDone, back) {
+  /** o.key: mã lượt làm (tính làm lại trong ngày); o.review: chỉ thưởng khi ôn xong một ý. */
+  function quiz(sub, title, qs, onDone, back, o = {}) {
     qs = qs.slice();
     const base = qs.length;
-    let i = 0, right = 0;
+    let i = 0, right = 0, gained = 0, rate = null, shown = 0, rush = 0;
     const mainNo = (k) => qs.slice(0, k + 1).filter((x) => !x.bonus).length;
     function render() {
-      if (i >= qs.length) return onDone(right, base);
+      if (i >= qs.length) return onDone(right, base, gained);
       const q = qs[i], no = mainNo(i);
       $app.innerHTML = `${head(title, back || ['subject', sub.id])}
         <main class="wrap">
@@ -375,22 +438,40 @@
           <div id="fb"></div>
         </main>`;
       bindAnswer($app.querySelector('.card.q'), check);
+      shown = Date.now();
+    }
+    /** Cộng/trừ điểm cho câu vừa trả lời. Trả về true nếu vừa bị phạt vì bấm bừa. */
+    function score(q, ok, cleared) {
+      if (rate === null) { rate = 1; if (o.key) award((s) => { rate = PT.play(s, o.key); return 0; }); }
+      if (o.review) { if (cleared) gained += award((s) => PT.clear(s, sub.id + ':' + q.c), 'ôn xong một ý'); }
+      else if (ok) gained += award(() => PT.scaled(q.bonus ? R.redo : R.right, rate), q.bonus ? 'sửa được câu sai' : 'trả lời đúng');
+      gained += countAnswers(1);
+      rush = !ok && Date.now() - shown < R.rushMs ? rush + 1 : 0;
+      if (rush < R.rushRun) return false;
+      rush = 0; gained += award(() => -R.rushFine, 'bấm quá nhanh');
+      return true;
     }
     function check(k) {
       const q = qs[i], val = q.opts[k], ok = val === q.ans;
       if (ok && !q.bonus) right++;
-      record(sub, q, ok);
+      const fined = score(q, ok, record(sub, q, ok));
       lockAnswer($app.querySelector('.card.q'), q, k);
       const last = i + 1 >= qs.length;
       document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">
           <h3>${ok ? '🎉 Chính xác!' : `😅 Chưa đúng. Đáp án: <b>${q.ans}</b>`}</h3>
           <p><b>Giải thích:</b> ${q.e}</p>
+          ${fined ? `<p class="slow">🐢 Em trả lời hơi vội nên bị trừ ${R.rushFine} điểm. Đọc giải thích nhé, làm tiếp sau <b id="wait">${R.rushWait}</b> giây.</p>` : ''}
           <div class="row">${ok ? '' : '<button class="btn main" id="sim">🔁 Làm câu khác cùng ý</button>'}<button class="btn ${ok ? 'main' : 'ghost'}" id="next">${last ? 'Xem kết quả' : 'Câu tiếp theo →'}</button></div>
         </div>`;
       document.getElementById(ok ? 'next' : 'sim').focus();
       document.getElementById('next').addEventListener('click', () => { i++; render(); });
       const sim = document.getElementById('sim');
       if (sim) sim.addEventListener('click', () => { const nq = similar(sub, q); nq.bonus = true; qs.splice(i + 1, 0, nq); i++; render(); });
+      if (fined) {
+        const w = document.getElementById('wait'), btns = [...document.querySelectorAll('#fb .btn')]; let left = R.rushWait;
+        btns.forEach((b) => { b.disabled = true; });
+        const t = setInterval(() => { left--; w.textContent = left; if (left <= 0 || !w.isConnected) { clearInterval(t); btns.forEach((b) => { b.disabled = false; }); } }, 1000);
+      }
     }
     render();
   }
@@ -418,8 +499,8 @@
       const fresh = alts.filter((x) => qid(x) !== w.last);
       for (let k = 0; k < w.need && qs.length < 10; k++) qs.push(build(pick(fresh.length ? fresh : alts), les.id));
     }
-    quiz(sub, 'Ôn câu sai', qs, (right, total) => done(sub, right, total, `<p>Còn <b>${weakOf(sid).length}</b> ý cần ôn.</p>`, [
-      ...(weakOf(sid).length ? [['review', sid, 'Ôn tiếp']] : []), ['subject', sid, 'Về danh sách bài']], ['subject', sid]));
+    quiz(sub, 'Ôn câu sai', qs, (right, total, gained) => done(sub, right, total, `<p>Còn <b>${weakOf(sid).length}</b> ý cần ôn.</p>${gained ? gainLine(gained) : ''}`, [
+      ...(weakOf(sid).length ? [['review', sid, 'Ôn tiếp']] : []), ['subject', sid, 'Về danh sách bài']], ['subject', sid]), null, { review: true });
   }
 
   // ---------- Kiểm tra ----------
@@ -442,10 +523,17 @@
     document.getElementById('go').addEventListener('click', () => test(sub, part, label, lessons));
   }
 
+  /** Điểm Vika khi nộp bài kiểm tra/đề. Làm quá nhanh mà dưới trung bình thì coi là bấm bừa: không thưởng và bị phạt. */
+  function paperPoints(key, pts, n, low, began) {
+    const rate = (() => { let r = 0; award((s) => { r = PT.play(s, key); return 0; }); return r; })();
+    const rushed = low && n >= R.rushRun && Date.now() - began < R.rushMs * n;
+    return (rushed ? award(() => -R.rushFine, 'làm bài quá vội') : award(() => PT.scaled(pts, rate), 'nộp bài')) + countAnswers(n);
+  }
+
   function test(sub, part, label, lessons) {
     const pool = lessons.flatMap((l) => l.questions.map((q) => ({ q, lessonId: l.id })));
     const qs = pickQuestions(pool, TEST_LEN);
-    const answers = {};
+    const answers = {}, began = Date.now();
     let cur = 0;
     function render() {
       const q = qs[cur];
@@ -485,10 +573,11 @@
       const sc = score10(right, qs.length);
       const tests = store.get('tests', {}); const key = sub.id + ':' + part;
       tests[key] = [{ score: sc, at: Date.now() }, ...(tests[key] || [])].slice(0, 20); store.set('tests', tests);
+      const gained = paperPoints(`test:${key}`, sc * R.testX, Object.keys(answers).length, sc < 5, began);
       window.scrollTo(0, 0);
       $app.innerHTML = `${head('Kết quả', ['subject', sub.id])}
         <main class="wrap">
-          <section class="card center"><div class="big">${sc >= 9 ? '🏆' : sc >= 7 ? '👍' : '💪'}</div><h1>${fmt10(sc)} điểm</h1><p>Đúng ${right}/${qs.length} câu · ${label}</p>
+          <section class="card center"><div class="big">${sc >= 9 ? '🏆' : sc >= 7 ? '👍' : '💪'}</div><h1>${fmt10(sc)} điểm</h1><p>Đúng ${right}/${qs.length} câu · ${label}</p>${gainLine(gained, `test:${key}`)}
             <div class="acts"><button class="btn main" data-go="testIntro" data-args="${sub.id}|${part}">Làm đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}<button class="btn ghost" data-go="subject" data-args="${sub.id}">Về danh sách bài</button></div></section>
           <h2 class="sec">Xem lại bài làm</h2>
           ${qs.map((q, k) => {
@@ -557,7 +646,7 @@
   function exam(sub, ex, de) {
     const F = sub.examFormat, { qs, essays } = makeExam(sub, ex, de);
     const label = `${ex.name} · ${de ? 'Đề ' + de : 'Đề ngẫu nhiên'}`;
-    const answers = {}, written = essays.map(() => '');
+    const answers = {}, written = essays.map(() => ''), began = Date.now();
     const total = qs.length + essays.length;
     let cur = 0, remain = F.minutes * 60, finished = false;
     const timer = setInterval(() => {
@@ -609,6 +698,7 @@
       const all = store.get('exams', {}), key = sub.id + ':' + ex.id;
       const rec = { de, mcq, essay: 0, total: mcq, graded: false, at: Date.now() };
       all[key] = [rec, ...(all[key] || [])].slice(0, 30); store.set('exams', all);
+      const gained = paperPoints(`exam:${key}`, mcq * R.examX, Object.keys(answers).length, right * 2 < qs.length, began);
       const marks = essays.map(() => null);
       const save = () => {
         const a = store.get('exams', {}), list = a[key] || [], r = list.find((x) => x.at === rec.at); if (!r) return;
@@ -622,7 +712,7 @@
             ${timeUp ? '<p class="fb no">⏰ Hết giờ! Bài đã được nộp tự động.</p>' : ''}
             <section class="card center"><div class="big">${sc >= 9 ? '🏆' : sc >= 7 ? '👍' : '💪'}</div>
               <h1>${fmt10(sc)} điểm${graded ? '' : ' <small class="mut">(chưa chấm xong tự luận)</small>'}</h1>
-              <p>${label}</p>
+              <p>${label}</p>${gainLine(gained, `exam:${key}`)}
               <div class="scorebar"><div><span>Trắc nghiệm</span><b>${fmt10(mcq)}/${fmt10(F.mcq * F.mcqPoint)}</b><small>Đúng ${right}/${qs.length} câu</small></div><div><span>Tự luận</span><b>${graded ? fmt10(essay) : '…'}/${fmt10(F.essays * F.essayPoint)}</b><small>${graded ? 'Bố mẹ đã chấm' : 'Bố mẹ chấm bên dưới'}</small></div></div>
               <div class="acts"><button class="btn main" data-go="examIntro" data-args="${sub.id}|${ex.id}">Làm đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}</div></section>
             <h2 class="sec">Phần II. Tự luận — bố mẹ chấm</h2>
