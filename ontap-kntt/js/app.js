@@ -17,8 +17,40 @@
   // ---------- Lưu trữ ----------
   const store = {
     get(k, f) { try { const v = localStorage.getItem('saoon:' + k); return v ? JSON.parse(v) : f; } catch (e) { return f; } },
-    set(k, v) { try { localStorage.setItem('saoon:' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } },
+    set(k, v) { try { localStorage.setItem('saoon:' + k, JSON.stringify(v)); } catch (e) { /* bỏ qua */ } sync.later(); },
   };
+
+  // ---------- Đồng bộ với máy chủ (khi chạy trên VPS có đăng nhập VNSKILLS ID) ----------
+  const SRV = window.SAOON_SERVER || null;
+  const sync = {
+    t: 0,
+    keys() { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('saoon:') && k !== 'saoon:__uid') o[k.slice(6)] = localStorage.getItem(k); } return o; },
+    later() { if (!SRV) return; clearTimeout(sync.t); sync.t = setTimeout(sync.push, 1500); },
+    push() {
+      if (!SRV) return;
+      fetch('/api/progress', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ progress: sync.keys() }), keepalive: true, credentials: 'same-origin' })
+        .then((r) => { if (r.status === 401) location.href = '/'; }).catch(() => { /* mất mạng: lần lưu sau sẽ gửi lại */ });
+    },
+    /** Tải tiến độ của tài khoản về máy; đổi tài khoản trên cùng máy thì xoá dữ liệu cũ. */
+    async pull() {
+      if (!SRV) return;
+      try {
+        const prev = localStorage.getItem('saoon:__uid');
+        if (prev !== SRV.uid) {
+          // Máy đang giữ dữ liệu của tài khoản khác → xoá; máy chưa từng đăng nhập → giữ để đưa lên tài khoản
+          if (prev) Object.keys(sync.keys()).forEach((k) => localStorage.removeItem('saoon:' + k));
+          localStorage.setItem('saoon:__uid', SRV.uid);
+        }
+        const r = await fetch('/api/progress', { credentials: 'same-origin' });
+        if (r.status === 401) { location.href = '/'; return; }
+        const { progress } = await r.json();
+        const local = sync.keys();
+        if (Object.keys(progress || {}).length) Object.entries(progress).forEach(([k, v]) => localStorage.setItem('saoon:' + k, v));
+        else if (Object.keys(local).length) sync.push(); // lần đầu: đưa dữ liệu sẵn có trên máy lên tài khoản
+      } catch (e) { /* không kết nối được: vẫn dùng dữ liệu trên máy */ }
+    },
+  };
+  window.addEventListener('pagehide', () => { if (SRV && sync.t) { clearTimeout(sync.t); sync.push(); } });
 
   // ---------- Tiện ích ----------
   const shuffle = (a, rnd = Math.random) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -151,6 +183,7 @@
         <section class="hello">
           <h1>Ôn bài lớp 3 theo sách Kết nối tri thức</h1>
           <p>Chọn môn học. Mỗi bài có phần kiến thức cần nhớ và câu hỏi ôn tập kèm lời giải.</p>
+          ${SRV ? `<p class="who">👋 Chào <b>${String(SRV.name).replace(/[<>&"]/g, '')}</b> · kết quả được lưu vào tài khoản ${SRV.provider} · <a href="/logout">Đăng xuất</a></p>` : ''}
         </section>
         <div class="subjects">
           ${SUBJECTS.map((s) => {
@@ -614,5 +647,5 @@
     render();
   }
 
-  home();
+  sync.pull().then(home);
 })();

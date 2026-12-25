@@ -44,3 +44,7 @@ node ontap-kntt/scripts/build-single.js  # tạo dist/saoon.html (một file)
 ```
 
 Câu hỏi do SaoÔn tự soạn dựa trên nội dung từng bài, không phải tài liệu chính thức của Nhà xuất bản.
+
+## Chạy trên VPS với đăng nhập VNSKILLS ID
+
+Thư mục `server/` có máy chủ Node.js (không cần thư viện ngoài): bắt đăng nhập bằng VNSKILLS ID (OAuth 2.0 / OpenID Connect với vnskills.edu.vn) và lưu tiến độ học theo tài khoản trên mọi thiết bị. Hướng dẫn cài đặt: `server/README.md`. Bản một tệp `dist/saoon.html` vẫn chạy độc lập như cũ (lưu trên máy).
