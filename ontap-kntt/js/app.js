@@ -199,8 +199,11 @@
     // Thẻ tiếng Anh: từ có hình trong môn Tiếng Anh
     english: () => SUBJECTS.flatMap((s) => s.lessons).flatMap((l) => l.vocab || []).filter((v) => v[2]).map((v) => [v[0], v[2]]) });
 
+  // ---------- Luyện như sách (js/book.js) ----------
+  const BK = window.ONTAP_BOOK.mount({ $app, head: (...a) => head(...a), store, award, countAnswers, PT, shuffle, passage: (l) => passage(l), go: (...a) => go(...a) });
+
   // ---------- Điều hướng ----------
-  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro, pointsInfo, games: GM.games, play: GM.play })[screen](...args); }
+  function go(screen, ...args) { window.scrollTo(0, 0); ({ home, subject, lesson, learn, review, testIntro, concepts, examIntro, pointsInfo, games: GM.games, play: GM.play, book: BK.book })[screen](...args); }
   // Nút 🔊 đọc tiếng Anh bằng giọng đọc có sẵn của trình duyệt (không cần mạng)
   function speak(text) {
     const ss = window.speechSynthesis; if (!ss || !window.SpeechSynthesisUtterance) return false;
@@ -318,6 +321,7 @@
           <button class="btn ${allLearned ? 'main' : 'ghost'} wide" id="start">Luyện tập →</button>
           ${les.questions.some((q) => q.k) ? `<button class="btn ghost wide" data-go="concepts" data-args="${sid}|${lid}">📘 Ôn khái niệm bài này (${les.questions.filter((q) => q.k).length} câu)</button>` : ''}
         </section>
+        ${BK.card(sid, lid)}
         <details class="card sumbox"><summary>💡 Kiến thức cần nhớ (tóm tắt cả bài)</summary>
           <ul class="sum">${les.summary.map((x) => `<li>${x}</li>`).join('')}</ul>
         </details>
