@@ -5,7 +5,7 @@
  */
 (function (root) {
   'use strict';
-  const FORMAT = { mcq: 16, mcqPoint: 0.5, essays: 2, essayPoint: 1, minutes: 35, fixed: 5 };
+  const FORMAT = { mcq: 20, mcqPoint: 0.5, minutes: 35, fixed: 5 }; // toàn trắc nghiệm, app chấm; câu tự luận (ESSAYS) còn lưu nhưng không đưa vào đề
   const B = (...n) => n.map((x) => 'dd3-b' + x);
 
   const EXAMS = [

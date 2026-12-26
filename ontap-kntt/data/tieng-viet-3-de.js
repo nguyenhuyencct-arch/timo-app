@@ -7,7 +7,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const SUBJ = node ? require('./tieng-viet-3.js').SUBJECT : (root.ONTAP_SUBJECTS || []).find((s) => s.id === 'tiengviet');
-  const FORMAT = { mcq: 16, mcqPoint: 0.5, essays: 2, essayPoint: 1, minutes: 35, fixed: 5 };
+  const FORMAT = { mcq: 20, mcqPoint: 0.5, minutes: 35, fixed: 5 }; // toàn trắc nghiệm, app chấm; câu tự luận (ESSAYS) còn lưu nhưng không đưa vào đề
   const ids = (tap, lo, hi) => (SUBJ ? SUBJ.lessons.filter((l) => l.tap === tap && l.no >= lo && l.no <= hi).map((l) => l.id) : []);
   const EXAMS = [
     { id: 'gk1', name: 'Giữa học kì I', lessons: ids(1, 1, 16) },

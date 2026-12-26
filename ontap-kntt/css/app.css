@@ -193,3 +193,5 @@ textarea:focus{outline:none;border-color:var(--pri)}
 .dec span{font-size:15px}.legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;font-size:13px}.lg{padding:2px 10px;border-radius:99px;border:2px solid var(--line)}
 .dlog{padding:12px 14px;margin-bottom:8px;border-width:2px}.dlog summary{cursor:pointer}.dlog summary small{color:var(--mut);margin-left:6px}.dlog .hist{margin-top:8px}
 .versus{background:var(--bg);border-radius:12px;padding:8px 12px;margin:8px 0}.versus.up{background:var(--okbg)}
+/* Sudoku trên máy tính bảng: bàn và phím số to hơn */
+@media (min-width:700px){.sgrid,.spad{max-width:min(560px,58vh)}.sc{font-size:32px}.spad .btn{padding:16px 0;font-size:26px}}

@@ -18,7 +18,7 @@ Hiện có 2 môn:
 - **Ôn câu sai**: app ghi nhớ ý kiến thức bé làm sai và hỏi lại bằng câu hỏi khác; đúng 2 lần liên tiếp thì ý đó được xóa khỏi danh sách.
 - **Chỉ vào bộ phận** (đèn học, quạt điện, máy thu thanh, điều khiển ti vi): hình chỉ vào một bộ phận → chọn tên hoặc tác dụng; hoặc cho tên → bé chạm đúng bộ phận trên hình. Trong phần Học bài, bé chạm từng bộ phận để xem tên và tác dụng.
 - **Ôn khái niệm**: câu hỏi "X là gì?" và "định nghĩa này là của khái niệm nào?", ôn theo từng bài hoặc cả môn.
-- **Đề kiểm tra định kì**: Giữa HK I (bài 1–3), Cuối HK I (bài 1–6), Giữa HK II (bài 7–8), Cuối HK II (bài 7–10). Mỗi đề 35 phút: 16 câu trắc nghiệm (8 điểm, app chấm) + 2 câu tự luận (2 điểm, bố mẹ chấm theo đáp án gợi ý). Đề 1–5 cố định để làm lại so sánh điểm, và đề ngẫu nhiên.
+- **Đề kiểm tra định kì**: Giữa HK I (bài 1–3), Cuối HK I (bài 1–6), Giữa HK II (bài 7–8), Cuối HK II (bài 7–10). Mỗi đề 35 phút: 20 câu trắc nghiệm, mỗi câu 0,5 điểm, app chấm hết. Đề 1–5 cố định để làm lại so sánh điểm, và đề ngẫu nhiên.
 - **Lịch sử làm đề** (`js/history.js`): mỗi đề ghi Lần 1, Lần 2…, điểm gần nhất và cao nhất; đề đã làm màu xanh, đạt 10 điểm màu vàng. Test ở `tests/history.test.js`.
 - **Kiểm tra** 20 câu (Phần 1, Phần 2 hoặc cả năm), chấm thang điểm 10, xem lại bài làm.
 - Tiến độ lưu trên trình duyệt (localStorage).

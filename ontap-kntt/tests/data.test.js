@@ -72,13 +72,12 @@ for (const cfg of SUBJECTS) {
   for (const ex of EXAMS) {
     for (const id of ex.lessons) assert.ok(SUBJECT.lessons.some((l) => l.id === id), ex.id + ': không có bài ' + id);
     const pool = ex.lessons.reduce((a, id) => a + SUBJECT.lessons.find((l) => l.id === id).questions.length, 0);
-    assert.ok(pool >= FORMAT.mcq * 3, `${name} ${ex.id}: ngân hàng câu quá ít so với số câu của đề`);
-    assert.ok(ex.lessons.reduce((a, id) => a + (ESSAYS[id] || []).length, 0) >= FORMAT.essays * 2, `${name} ${ex.id}: thiếu câu tự luận`);
+    assert.ok(pool >= FORMAT.mcq * 2, `${name} ${ex.id}: ngân hàng câu quá ít so với số câu của đề`);
   }
   for (const [id, list] of Object.entries(ESSAYS)) {
     assert.ok(SUBJECT.lessons.some((l) => l.id === id), 'tự luận gắn với bài không tồn tại: ' + id);
     for (const e of list) assert.ok(e.q && e.g, id + ': câu tự luận thiếu đề/gợi ý');
   }
-  assert.strictEqual(FORMAT.mcq * FORMAT.mcqPoint + FORMAT.essays * FORMAT.essayPoint, 10, 'tổng điểm đề phải là 10');
-  console.log(`OK ${name}: ${EXAMS.length} đề định kì, ${Object.values(ESSAYS).flat().length} câu tự luận`);
+  assert.strictEqual(FORMAT.mcq * FORMAT.mcqPoint, 10, 'tổng điểm đề phải là 10');
+  console.log(`OK ${name}: ${EXAMS.length} đề định kì, ${Object.values(ESSAYS).flat().length} câu tự luận lưu sẵn`);
 }

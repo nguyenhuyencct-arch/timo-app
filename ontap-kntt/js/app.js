@@ -182,7 +182,7 @@
           ${row('Trả lời đúng một câu luyện tập', '+' + R.right)}${row('Làm sai, rồi làm đúng câu khác cùng ý', '+' + R.redo)}
           ${row('Ôn xong một ý từng làm sai', '+' + R.clear)}${row('Đọc và học xong một bài lần đầu', '+' + R.learn)}
           ${row('Đạt 3 sao một bài lần đầu', '+' + R.star3)}${row('Bài kiểm tra ' + TEST_LEN + ' câu', 'điểm × ' + R.testX)}
-          ${row('Đề định kì (phần trắc nghiệm)', 'điểm × ' + R.examX)}${row('Làm đủ ' + R.dailyGoal + ' câu trong ngày', '+' + R.daily)}${row('Chơi trò chơi (mở sau khi đủ ' + R.dailyGoal + ' câu)', 'tối đa ' + R.gamePts)}</ul></section>
+          ${row('Đề kiểm tra định kì', 'điểm × ' + R.examX)}${row('Làm đủ ' + R.dailyGoal + ' câu trong ngày', '+' + R.daily)}${row('Chơi trò chơi (mở sau khi đủ ' + R.dailyGoal + ' câu)', 'tối đa ' + R.gamePts)}</ul></section>
         <section class="card"><h2>🧭 Em cần nhớ</h2><ul class="sum">
           <li>Trả lời sai <b>không bị trừ điểm</b>. Đọc giải thích rồi thử câu khác nhé.</li>
           <li>Bấm bừa sai ${R.rushRun} câu liền thì bị trừ ${R.rushFine} điểm và nghỉ ${R.rushWait} giây.</li>
@@ -607,7 +607,7 @@
   const HS = window.ONTAP_HISTORY;
   const deName = (de) => (de ? `Đề ${de}` : 'Đề ngẫu nhiên');
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  /** Ghép đề: chia đều số câu trắc nghiệm cho các bài, giữ thứ tự bài như đề thật; chọn câu tự luận. */
+  /** Ghép đề: chia đều số câu trắc nghiệm cho các bài, giữ thứ tự bài như đề thật. */
   function makeExam(sub, ex, de) {
     const F = sub.examFormat, rnd = seeded(de ? 1000 * (sub.exams.indexOf(ex) + 1) + de : (Date.now() & 0xffffff));
     const lessons = ex.lessons.map((id) => lessonOf(sub, id));
@@ -622,12 +622,7 @@
     }
     for (let k = 0; left > 0; k++, left--) quota[bySize[k % bySize.length]]++;
     const qs = lessons.flatMap((l, i) => pickQuestions(l.questions.map((q) => ({ q, lessonId: l.id })), quota[i], rnd, false));
-    const epool = lessons.flatMap((l) => (l.essays || []).map((e) => ({ ...e, lessonId: l.id })));
-    const essays = [];
-    for (const e of shuffle(epool, rnd)) { if (essays.length < F.essays && !essays.some((x) => x.lessonId === e.lessonId)) essays.push(e); }
-    for (const e of shuffle(epool, rnd)) { if (essays.length < F.essays && !essays.includes(e)) essays.push(e); }
-    essays.sort((a, b) => ex.lessons.indexOf(a.lessonId) - ex.lessons.indexOf(b.lessonId));
-    return { qs, essays };
+    return qs;
   }
 
   function examIntro(sid, exId) {
@@ -638,7 +633,7 @@
       const a = HS.attempts(hist, de); if (!a.length) return '';
       const s = HS.summary(hist, de);
       return `<details class="card dlog ${de ? s.state : ''}"><summary><b>${deName(de)}</b> · ${s.times} lần <small>${a.slice(-5).map((x) => fmt10(x.total)).join(' → ')}</small></summary>
-        <div class="hist">${a.slice().reverse().map((h, k) => `<div><span>${de ? `Lần ${h.n}` : 'Đề ngẫu nhiên'} · ${new Date(h.at).toLocaleDateString('vi-VN')}${k === 0 ? ' · gần nhất' : ''}</span><b>${h.total >= HS.FULL ? '🏆 ' : ''}${fmt10(h.total)} điểm</b><small>Trắc nghiệm ${fmt10(h.mcq)}/${fmt10(F.mcq * F.mcqPoint)}${h.graded ? ` + tự luận ${fmt10(h.essay)}/${fmt10(F.essays * F.essayPoint)}` : ' · tự luận chưa chấm'}</small></div>`).join('')}</div></details>`;
+        <div class="hist">${a.slice().reverse().map((h, k) => `<div><span>${de ? `Lần ${h.n}` : 'Đề ngẫu nhiên'} · ${new Date(h.at).toLocaleDateString('vi-VN')}${k === 0 ? ' · gần nhất' : ''}</span><b>${h.total >= HS.FULL ? '🏆 ' : ''}${fmt10(h.total)} điểm</b><small>${h.max ? `Đúng ${h.mcq / F.mcqPoint}/${h.max / F.mcqPoint} câu` : `Đề kiểu cũ: trắc nghiệm ${fmt10(h.mcq)}/8${h.graded ? ` + tự luận ${fmt10(h.essay)}/2` : ' · tự luận chưa chấm'}`}</small></div>`).join('')}</div></details>`;
     };
     $app.innerHTML = `${head(ex.name, ['subject', sid])}
       <main class="wrap">
@@ -646,10 +641,7 @@
           <span class="chip">Đề kiểm tra định kì</span>
           <h1>📝 Đề kiểm tra ${ex.name}</h1>
           <p>Môn ${sub.name} 3 · Thời gian <b>${F.minutes} phút</b> · Phạm vi: ${ex.lessons.map((id) => `${word(sub)} ${lessonOf(sub, id).no}`).join(', ')}.</p>
-          <div class="pairs">
-            <div><b>Phần I. Trắc nghiệm (${fmt10(F.mcq * F.mcqPoint)} điểm)</b><span>${F.mcq} câu, mỗi câu ${fmt10(F.mcqPoint)} điểm. App tự chấm.</span></div>
-            <div><b>Phần II. Tự luận (${fmt10(F.essays * F.essayPoint)} điểm)</b><span>${F.essays} câu, mỗi câu ${fmt10(F.essayPoint)} điểm. Bé viết câu trả lời; <b>bố mẹ chấm</b> theo đáp án gợi ý.</span></div>
-          </div>
+          <div class="pairs"><div><b>${F.mcq} câu trắc nghiệm</b><span>Mỗi câu ${fmt10(F.mcqPoint)} điểm, tối đa ${HS.FULL} điểm. App tự chấm và giải thích từng câu.</span></div></div>
           <p class="note">Hết giờ, bài tự động nộp. Mỗi đề số 1–${F.fixed} luôn cùng một bộ câu hỏi để làm lại và so sánh điểm, nhưng thứ tự câu và vị trí đáp án được trộn lại mỗi lần làm; "Đề ngẫu nhiên" mỗi lần một bộ câu khác.</p>
         </section>
         <h2 class="sec">Chọn đề <small class="mut">· đã làm ${sums.filter((s) => s.times).length}/${F.fixed}, đạt tối đa ${sums.filter((s) => s.state === 'full').length}/${F.fixed}</small></h2>
@@ -667,15 +659,16 @@
   function versus(c, sc) {
     if (sc >= HS.FULL) return '<p class="versus up">🏆 Em đã đạt điểm tối đa đề này!</p>';
     if (!c) return '<p class="versus">Đây là lần đầu em làm đề này. Xem lại câu sai rồi làm lại để lên 10 nhé.</p>';
-    const what = c.whole ? 'Lần trước' : 'Trắc nghiệm lần trước', d = fmt10(Math.abs(c.diff));
-    return `<p class="versus${c.diff > 0 ? ' up' : ''}">${what} <b>${fmt10(c.from)}</b> → lần này <b>${fmt10(c.to)}</b> ${c.diff > 0 ? `· tăng ${d} điểm 🎉` : c.diff < 0 ? `· giảm ${d} điểm, em xem lại câu sai nhé` : '· bằng lần trước'}</p>`;
+    if (c.reset) return '<p class="versus">Đề đã đổi sang 20 câu trắc nghiệm, nên lần này là mốc mới để em so sánh.</p>';
+    const d = fmt10(Math.abs(c.diff));
+    return `<p class="versus${c.diff > 0 ? ' up' : ''}">Lần trước <b>${fmt10(c.from)}</b> → lần này <b>${fmt10(c.to)}</b> ${c.diff > 0 ? `· tăng ${d} điểm 🎉` : c.diff < 0 ? `· giảm ${d} điểm, em xem lại câu sai nhé` : '· bằng lần trước'}</p>`;
   }
 
   function exam(sub, ex, de) {
-    const F = sub.examFormat, { qs, essays } = makeExam(sub, ex, de);
+    const F = sub.examFormat, qs = makeExam(sub, ex, de);
     const label = `${ex.name} · ${de ? 'Đề ' + de : 'Đề ngẫu nhiên'}`;
-    const answers = {}, written = essays.map(() => ''), began = Date.now();
-    const total = qs.length + essays.length;
+    const answers = {}, began = Date.now();
+    const total = qs.length;
     let cur = 0, remain = F.minutes * 60, finished = false;
     const timer = setInterval(() => {
       if (finished || !document.getElementById('clock')) { clearInterval(timer); return; }
@@ -684,29 +677,24 @@
       c.textContent = '⏱ ' + fmtTime(Math.max(0, remain)); c.classList.toggle('low', remain <= 300);
       if (remain <= 0) { clearInterval(timer); finish(true); }
     }, 1000);
-    const doneCount = () => Object.keys(answers).length + written.filter((w) => w.trim()).length;
+    const doneCount = () => Object.keys(answers).length;
     function render() {
-      const isEssay = cur >= qs.length, q = qs[cur], e = essays[cur - qs.length];
+      const q = qs[cur];
       $app.innerHTML = `${head(label, ['examIntro', `${sub.id}|${ex.id}`])}
         <main class="wrap">
-          <div class="bar"><span>${isEssay ? 'Phần II. Tự luận' : 'Phần I. Trắc nghiệm'} · Câu ${cur + 1}/${total}</span><span id="clock" class="clock${remain <= 300 ? ' low' : ''}">⏱ ${fmtTime(remain)}</span></div>
-          <div class="navq">${Array.from({ length: total }, (_, k) => `<button class="nq${k === cur ? ' cur' : ''}${(k < qs.length ? answers[k] !== undefined : written[k - qs.length].trim()) ? ' dn' : ''}${k >= qs.length ? ' es' : ''}" data-q="${k}">${k + 1}</button>`).join('')}</div>
-          ${passage(isEssay ? e.lessonId : q.lessonId)}
-          ${isEssay ? `<article class="card q">
-              <span class="chip">Tự luận · ${fmt10(F.essayPoint)} điểm</span>
-              <div class="qt">${e.q}</div>
-              <textarea id="essay" rows="6" placeholder="Em viết câu trả lời vào đây (bố mẹ có thể viết giúp nếu em đọc to câu trả lời)">${written[cur - qs.length].replace(/</g, '&lt;')}</textarea>
-            </article>` : `<article class="card q">
+          <div class="bar"><span>Câu ${cur + 1}/${total}</span><span id="clock" class="clock${remain <= 300 ? ' low' : ''}">⏱ ${fmtTime(remain)}</span></div>
+          <div class="navq">${Array.from({ length: total }, (_, k) => `<button class="nq${k === cur ? ' cur' : ''}${answers[k] !== undefined ? ' dn' : ''}" data-q="${k}">${k + 1}</button>`).join('')}</div>
+          ${passage(q.lessonId)}
+          <article class="card q">
               ${q.t === 'tf' ? '<span class="chip">Đúng hay sai?</span>' : ''}
               <div class="qt">${q.q}</div>
               ${figBox(q)}
               <div class="ans">${answerHTML(q, { sel: answers[cur] })}</div>
-            </article>`}
+            </article>
           <div class="acts"><button class="btn ghost" id="pv" ${cur ? '' : 'disabled'}>← Câu trước</button>${cur < total - 1 ? '<button class="btn ghost" id="nx">Câu sau →</button>' : ''}<button class="btn main" id="sb">Nộp bài</button></div>
           <div id="confirm"></div>
         </main>`;
-      if (isEssay) document.getElementById('essay').addEventListener('input', (ev) => { written[cur - qs.length] = ev.target.value; });
-      else bindAnswer($app.querySelector('.card.q'), (k) => { answers[cur] = k; if (q.t !== 'tap' && cur < total - 1) cur++; render(); });
+      bindAnswer($app.querySelector('.card.q'), (k) => { answers[cur] = k; if (q.t !== 'tap' && cur < total - 1) cur++; render(); });
       $app.querySelectorAll('.nq').forEach((b) => b.addEventListener('click', () => { cur = +b.dataset.q; render(); }));
       document.getElementById('pv').addEventListener('click', () => { cur--; render(); });
       const nx = document.getElementById('nx'); if (nx) nx.addEventListener('click', () => { cur++; render(); });
@@ -724,46 +712,30 @@
       qs.forEach((q, k) => { const ok = answers[k] !== undefined && q.opts[answers[k]] === q.ans; if (ok) right++; record(sub, q, ok); });
       const mcq = right * F.mcqPoint;
       const all = store.get('exams', {}), key = sub.id + ':' + ex.id;
-      const rec = { de, mcq, essay: 0, total: mcq, graded: false, at: Date.now() };
+      const rec = { de, mcq, essay: 0, total: mcq, graded: true, max: F.mcq * F.mcqPoint, at: Date.now() };
       const prev = HS.attempts(all[key], de).pop(); all[key] = HS.add(all[key], rec); store.set('exams', all);
       const times = all[key][0].n;
       const gained = paperPoints(`exam:${key}`, mcq * R.examX, Object.keys(answers).length, right * 2 < qs.length, began);
-      const marks = essays.map(() => null);
-      const save = () => {
-        const a = store.get('exams', {}), list = a[key] || [], r = list.find((x) => x.at === rec.at); if (!r) return;
-        r.essay = marks.reduce((s, m) => s + (m || 0), 0); r.graded = marks.every((m) => m !== null); r.total = r.mcq + r.essay; store.set('exams', a);
-      };
       window.scrollTo(0, 0);
-      const paint = () => {
-        const essay = marks.reduce((s, m) => s + (m || 0), 0), graded = marks.every((m) => m !== null), sc = mcq + essay;
-        $app.innerHTML = `${head('Kết quả', ['examIntro', `${sub.id}|${ex.id}`])}
-          <main class="wrap">
-            ${timeUp ? '<p class="fb no">⏰ Hết giờ! Bài đã được nộp tự động.</p>' : ''}
-            <section class="card center"><div class="big">${sc >= 9 ? '🏆' : sc >= 7 ? '👍' : '💪'}</div>
-              <h1>${fmt10(sc)} điểm${graded ? '' : ' <small class="mut">(chưa chấm xong tự luận)</small>'}</h1>
-              <p>${label}${de ? ` · Lần ${times}` : ''}</p>${gainLine(gained, `exam:${key}`)}
-              ${de ? versus(HS.compare(prev, { mcq, total: sc, graded }), sc) : ''}
-              <div class="scorebar"><div><span>Trắc nghiệm</span><b>${fmt10(mcq)}/${fmt10(F.mcq * F.mcqPoint)}</b><small>Đúng ${right}/${qs.length} câu</small></div><div><span>Tự luận</span><b>${graded ? fmt10(essay) : '…'}/${fmt10(F.essays * F.essayPoint)}</b><small>${graded ? 'Bố mẹ đã chấm' : 'Bố mẹ chấm bên dưới'}</small></div></div>
-              <div class="acts">${de && sc < HS.FULL ? `<button class="btn main" id="again">Làm lại đề ${de}</button>` : ''}<button class="btn ${de && sc < HS.FULL ? 'ghost' : 'main'}" data-go="examIntro" data-args="${sub.id}|${ex.id}">Chọn đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}</div></section>
-            <h2 class="sec">Phần II. Tự luận — bố mẹ chấm</h2>
-            ${essays.map((e, k) => `<article class="card essay-g">
-              <div class="qt">Câu ${qs.length + k + 1}. ${e.q} <small class="mut">(${word(sub)} ${lessonOf(sub, e.lessonId).no})</small></div>
-              <p class="mine"><b>Bài làm của em:</b> ${written[k].trim() ? written[k].replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') : '<i>(bỏ trống — bé có thể trả lời miệng)</i>'}</p>
-              <p class="key"><b>Đáp án gợi ý:</b> ${e.g}</p>
-              <div class="marks">Cho điểm: ${[0, 0.25, 0.5, 0.75, 1].map((m) => `<button class="mk${marks[k] === m ? ' on' : ''}" data-e="${k}" data-m="${m}">${fmt10(m)}</button>`).join('')}</div>
-            </article>`).join('')}
-            <h2 class="sec">Phần I. Trắc nghiệm — xem lại</h2>
-            ${qs.map((q, k) => {
-              const a = answers[k], ok = a !== undefined && q.opts[a] === q.ans;
-              return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· ${word(sub)} ${lessonOf(sub, q.lessonId).no}</small></summary>
-                <div class="qt">${q.q}</div>${figBox(q)}${q.t === 'tap' ? answerHTML(q, { lock: true, ok: q.opts.indexOf(q.ans), no: a }) : ''}
-                <p>Em chọn: <b>${a === undefined ? 'bỏ trống' : q.opts[a]}</b>${ok ? '' : ` · Đáp án: <b>${q.ans}</b>`}</p><p class="ex"><b>Giải thích:</b> ${q.e}</p></details>`;
-            }).join('')}
-          </main>`;
-        const ag = document.getElementById('again'); if (ag) ag.addEventListener('click', () => { window.scrollTo(0, 0); exam(sub, ex, de); });
-        $app.querySelectorAll('.mk').forEach((b) => b.addEventListener('click', () => { marks[+b.dataset.e] = +b.dataset.m; save(); const y = window.scrollY; paint(); window.scrollTo(0, y); }));
-      };
-      paint();
+      const sc = mcq;
+      $app.innerHTML = `${head('Kết quả', ['examIntro', `${sub.id}|${ex.id}`])}
+        <main class="wrap">
+          ${timeUp ? '<p class="fb no">⏰ Hết giờ! Bài đã được nộp tự động.</p>' : ''}
+          <section class="card center"><div class="big">${sc >= 9 ? '🏆' : sc >= 7 ? '👍' : '💪'}</div>
+            <h1>${fmt10(sc)} điểm</h1>
+            <p>${label}${de ? ` · Lần ${times}` : ''}</p>${gainLine(gained, `exam:${key}`)}
+            ${de ? versus(HS.compare(prev, rec), sc) : ''}
+            <p>Đúng <b>${right}/${qs.length}</b> câu</p>
+            <div class="acts">${de && sc < HS.FULL ? `<button class="btn main" id="again">Làm lại đề ${de}</button>` : ''}<button class="btn ${de && sc < HS.FULL ? 'ghost' : 'main'}" data-go="examIntro" data-args="${sub.id}|${ex.id}">Chọn đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}</div></section>
+          <h2 class="sec">Xem lại bài làm</h2>
+          ${qs.map((q, k) => {
+            const a = answers[k], ok = a !== undefined && q.opts[a] === q.ans;
+            return `<details class="card rv ${ok ? 'ok' : 'no'}"><summary>${ok ? '✅' : a === undefined ? '⬜' : '❌'} Câu ${k + 1} <small>· ${word(sub)} ${lessonOf(sub, q.lessonId).no}</small></summary>
+              <div class="qt">${q.q}</div>${figBox(q)}${q.t === 'tap' ? answerHTML(q, { lock: true, ok: q.opts.indexOf(q.ans), no: a }) : ''}
+              <p>Em chọn: <b>${a === undefined ? 'bỏ trống' : q.opts[a]}</b>${ok ? '' : ` · Đáp án: <b>${q.ans}</b>`}</p><p class="ex"><b>Giải thích:</b> ${q.e}</p></details>`;
+          }).join('')}
+        </main>`;
+      const ag = document.getElementById('again'); if (ag) ag.addEventListener('click', () => { window.scrollTo(0, 0); exam(sub, ex, de); });
     }
     render();
   }

@@ -8,7 +8,7 @@
   'use strict';
   const node = typeof module !== 'undefined' && module.exports;
   const SUBJ = node ? require('./tieng-anh-3.js').SUBJECT : (root.ONTAP_SUBJECTS || []).find((s) => s.id === 'tienganh');
-  const FORMAT = { mcq: 16, mcqPoint: 0.5, essays: 2, essayPoint: 1, minutes: 35, fixed: 5 };
+  const FORMAT = { mcq: 20, mcqPoint: 0.5, minutes: 35, fixed: 5 }; // toàn trắc nghiệm, app chấm; câu tự luận (ESSAYS) còn lưu nhưng không đưa vào đề
   const U = (...n) => n.map((x) => 'ta3-u' + x);
 
   const EXAMS = [

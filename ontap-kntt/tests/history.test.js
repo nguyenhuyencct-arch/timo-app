@@ -14,6 +14,6 @@ assert.strictEqual(H.add([r(1, 9), r(1, 4)], r(1, 5))[0].n, 3);
 l = H.add([], r(1, 10)); for (let i = 0; i < 100; i++) l = H.add(l, r(1, 5));
 assert.ok(l.length <= H.KEEP + 6); s = H.summary(l, 1); assert.deepStrictEqual([s.times, s.best, s.state], [101, 10, 'full']);
 assert.strictEqual(H.compare(null, r(1, 5)), null);
-assert.deepStrictEqual(H.compare(r(1, 7), r(1, 8)), { whole: true, from: 7, to: 8, diff: 1 });
-assert.deepStrictEqual(H.compare(r(1, 9, true, 7.5), r(1, 7, false, 7)), { whole: false, from: 7.5, to: 7, diff: -0.5 });
+assert.deepStrictEqual(H.compare({ ...r(1, 7), max: 10 }, { ...r(1, 8), max: 10 }), { from: 7, to: 8, diff: 1 });
+assert.deepStrictEqual(H.compare(r(1, 7), { ...r(1, 8), max: 10 }), { reset: true });
 console.log('OK Lịch sử làm đề: đánh số lần, gần nhất, cao nhất, đạt tối đa');

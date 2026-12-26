@@ -168,6 +168,18 @@
       }
       $app.querySelectorAll('.spad [data-v]').forEach((e) => e.addEventListener('click', () => put(+e.dataset.v)));
       paint();
+      // Bàn phím rời (iPad, máy tính): số để điền, Backspace để xoá, mũi tên để đổi ô
+      const pad = $app.querySelector('.spad');
+      document.addEventListener('keydown', function onKey(e) {
+        if (!pad.isConnected) return document.removeEventListener('keydown', onKey);
+        if (over || e.ctrlKey || e.metaKey || e.altKey) return;
+        const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key], to = sel + mv;
+        if (/^[0-9]$/.test(e.key) && +e.key <= n) put(+e.key);
+        else if (e.key === 'Backspace' || e.key === 'Delete') put(0);
+        else if (mv && sel >= 0) { if (to >= 0 && to < n * n && (Math.abs(mv) === n || Math.floor(to / n) === Math.floor(sel / n))) { sel = to; paint(); } }
+        else return;
+        e.preventDefault();
+      });
     }
     window.addEventListener('pagehide', () => flush());
     const card = () => { flush(); const ok = open(), t = left(); return `<button class="card ptcard gm${ok ? '' : ' off'}" data-go="games"><span class="lvi" aria-hidden="true">${ok ? '🎮' : '🔒'}</span><span class="lvb"><b>Góc trò chơi</b><small>${!ok ? `Làm thêm ${R.dailyGoal - points().day.n} câu để mở trò chơi hôm nay` : t > 0 ? `Lật thẻ · Nhớ ô sáng · Sudoku · còn ${mmss(t)} phút` : 'Hết giờ chơi hôm nay, mai chơi tiếp nhé'}</small></span></button>`; };

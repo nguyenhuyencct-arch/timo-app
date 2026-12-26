@@ -1,6 +1,6 @@
 /*
  * Lịch sử làm đề định kì: đánh số từng lần làm của mỗi đề. Danh sách lưu mới nhất trước.
- * Mỗi lần: { de (0 = ngẫu nhiên), n (lần thứ mấy), mcq, essay, total, graded, at }. Bản ghi cũ chưa có n thì đếm theo thứ tự.
+ * Mỗi lần: { de (0 = ngẫu nhiên), n (lần thứ mấy), mcq, essay, total, graded, max, at }. Bản ghi cũ chưa có n thì đếm theo thứ tự.
  */
 (function (root) {
   'use strict';
@@ -22,11 +22,11 @@
     const best = Math.max(...a.map((x) => x.total)), last = a[a.length - 1];
     return { times: last.n, last, best, state: best >= FULL ? 'full' : 'did' };
   }
-  /** So với lần trước. Một trong hai lần chưa chấm tự luận thì chỉ so phần trắc nghiệm cho công bằng. */
+  /** So với lần trước. Đề kiểu cũ (16 câu + tự luận, không có `max`) khác bộ câu nên không so được: reset. */
   function compare(prev, cur) {
     if (!prev) return null;
-    const whole = prev.graded && cur.graded, k = whole ? 'total' : 'mcq';
-    return { whole, from: prev[k], to: cur[k], diff: cur[k] - prev[k] };
+    if (prev.max !== cur.max) return { reset: true };
+    return { from: prev.total, to: cur.total, diff: cur.total - prev.total };
   }
   const api = { KEEP, FULL, attempts, add, summary, compare };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ONTAP_HISTORY = api;
