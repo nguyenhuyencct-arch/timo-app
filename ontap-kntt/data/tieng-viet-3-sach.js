@@ -3,7 +3,7 @@
  * Bé chỉ chọn hoặc chạm, không gõ chữ; bước nào cũng có đáp án để app chấm và lời giải thích `e`.
  * Hoạt động bám theo sách nhưng câu chữ, đoạn nghe – viết và hình do VIKA Edu tự soạn.
  * Loại bước (t):
- *   one   chọn câu trả lời hay nhất: o = [đúng, sai, sai…]; say: câu đọc lên cho bé nghe
+ *   one   chọn câu trả lời hay nhất: o = [đúng, sai, sai…]; say: câu đọc lên cho bé nghe, au: file đọc câu đó
  *   many  chọn tất cả ý đúng: o = [[ý, đúng?]]
  *   sort  xếp vào cột: cols, o = [[ý, số cột]]; pic: ý là hình, kèm tên hiện ra sau khi chấm [hình, số cột, tên]
  *   order sắp xếp: o theo thứ tự đúng
@@ -47,10 +47,10 @@
           e: 'Từ <b>vì</b> mở đầu cho lí do. Nói rõ lí do giúp người nghe hiểu em hơn.' },
       ] },
       { id: 'viet', icon: '✏️', name: 'Viết', steps: [
-        { id: 'v1', t: 'one', q: 'Nghe câu thơ rồi chọn dòng viết <b>đúng chính tả</b>.', say: 'Con kênh nho nhỏ, kể chuyện cá cờ',
+        { id: 'v1', t: 'one', q: 'Nghe câu thơ rồi chọn dòng viết <b>đúng chính tả</b>.', say: 'Con kênh nho nhỏ, kể chuyện cá cờ', au: 'img/doc/tv3-t1-b1-v1.mp3',
           o: ['Con kênh nho nhỏ, kể chuyện cá cờ', 'Con cênh nho nhỏ, kể chuyện cá cờ', 'Con kênh nho nhỏ, cể chuyện cá kờ'],
           e: 'Viết <b>k</b> trước e, ê, i: <b>kênh</b>, <b>kể</b>. Viết <b>c</b> trước các âm còn lại: <b>con</b>, <b>cá</b>, <b>cờ</b>.' },
-        { id: 'v2', t: 'one', q: 'Nghe câu thơ rồi chọn dòng viết <b>đúng chính tả</b>.', say: 'Em cùng chị Kim, cầm dây chạy mãi',
+        { id: 'v2', t: 'one', q: 'Nghe câu thơ rồi chọn dòng viết <b>đúng chính tả</b>.', say: 'Em cùng chị Kim, cầm dây chạy mãi', au: 'img/doc/tv3-t1-b1-v2.mp3',
           o: ['Em cùng chị Kim, cầm dây chạy mãi', 'Em kùng chị Kim, cầm dây chạy mãi', 'Em cùng chị Cim, kầm dây chạy mãi'],
           e: '<b>Kim</b> viết k vì đứng trước i. <b>cùng</b>, <b>cầm</b> viết c. Kim là tên riêng nên viết hoa.' },
         { id: 'v3', t: 'sort', pic: 1, q: 'Tên mỗi hình bắt đầu bằng chữ nào?', cols: ['c', 'k', 'khác'],

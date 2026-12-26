@@ -23,14 +23,19 @@
       const n = secs.reduce((a, s) => a + count(lid, s), 0), all = secs.reduce((a, s) => a + s.steps.length, 0);
       return `<section class="card stepcard${n === all ? ' fin' : ''}">
         <div class="sc-h"><span class="sc-n">3</span><div><h2>📚 Luyện như sách</h2><small>${n}/${all} hoạt động đã làm đúng</small></div></div>
-        <div class="bkgrid">${secs.map((s) => { const c = count(lid, s); return `<button class="bk${c === s.steps.length ? ' dn' : ''}" data-go="book" data-args="${sid}|${lid}|${s.id}"><b>${s.icon} ${s.name}</b><small>${c === s.steps.length ? '✓ Đã xong' : `${c}/${s.steps.length}`}</small></button>`; }).join('')}</div></section>`;
+        <div class="bkgrid">${secs.map((s) => { const c = count(lid, s); return `<button class="bk${c === s.steps.length ? ' dn' : ''}" data-go="book" data-args="${sid}|${lid}|${s.id}"><b>${s.icon} ${s.name}</b><small>${c === s.steps.length ? '✓ Đã xong' : `${c}/${s.steps.length}`}</small></button>`; }).join('')}</div>
+        ${secs.some((s) => s.steps.some((x) => x.au)) ? '<p class="note">Giọng đọc tạo bằng Piper từ dữ liệu <a href="https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus" target="_blank" rel="noopener">VAIS-1000</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>' : ''}</section>`;
     }
 
-    const viVoice = () => (root.speechSynthesis ? root.speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang)) : null);
-    function hear(text) {
-      const v = viVoice(); if (!v) return false;
-      const u = new SpeechSynthesisUtterance(text); u.lang = 'vi-VN'; u.voice = v; u.rate = 0.75;
-      root.speechSynthesis.cancel(); root.speechSynthesis.speak(u); return true;
+    // File đọc sẵn (img/doc). Tải trước khi hiện bước để bấm là phát ngay; dùng blob vì máy chủ không trả từng đoạn (Range) mà Safari cần.
+    const clips = {}; let playing = null;
+    const clip = (src) => (clips[src] = clips[src] || fetch(src).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then((b) => (clips[src].au = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))))));
+    const quiet = () => { if (playing) { playing.pause(); playing = null; } };
+    async function hear(src, msg) {
+      msg.textContent = '';
+      try { const p = clip(src), au = p.au || await p; quiet(); au.currentTime = 0; playing = au; await au.play(); }
+      catch (e) { if (e.name === 'AbortError') return; if (clips[src] && !clips[src].au) delete clips[src]; msg.textContent = 'Chưa phát được tiếng. Em kiểm tra mạng rồi bấm lại nhé.'; }
     }
 
     function book(sid, lid, secId) {
@@ -38,7 +43,7 @@
       const back = ['lesson', `${sid}|${lid}`], next = secs[secs.indexOf(sec) + 1];
       let i = 0, gained = 0, good = 0, a, tries, state, view, bad;
       const start = () => {
-        const s = sec.steps[i]; a = blank(s); tries = 0; state = 'do'; bad = null;
+        const s = sec.steps[i]; quiet(); if (s.au) clip(s.au).catch(() => { delete clips[s.au]; }); a = blank(s); tries = 0; state = 'do'; bad = null;
         view = shuffle(s.o.map((_, k) => k));
         if (s.t === 'order' && view.every((k, j) => k === j)) view.reverse(); // không để sẵn thứ tự đúng
         paint(); root.scrollTo(0, 0);
@@ -68,7 +73,7 @@
           <div class="prog"><div style="width:${(100 * i) / sec.steps.length}%"></div></div>
           ${secId === 'doc' ? passage(lid).replace(/<details class="passage"( open)?>/, `<details class="passage"${open ? ' open' : ''}>`) : ''}
           <article class="card q"><div class="qt">${s.q}</div>
-            ${s.say ? '<p><button class="btn ghost" id="hear">🔊 Nghe đọc</button> <small class="mut" id="novoice"></small></p>' : ''}
+            ${s.au ? '<p><button class="btn ghost" id="hear">🔊 Nghe đọc</button> <small class="mut" id="novoice"></small></p>' : ''}
             ${body(s)}</article>
           <div id="fb" role="status">${state === 'do' ? (tries ? `<div class="fb no"><h3>😅 Chưa đúng hết</h3><p>${s.t === 'many' ? 'Có ý còn thiếu hoặc chọn nhầm.' : s.t === 'one' ? 'Em đọc kĩ câu hỏi rồi chọn lại nhé.' : 'Chỗ màu đỏ chưa đúng.'} Em còn 1 lần thử.</p></div>` : '')
             : `<div class="fb ${state === 'ok' ? 'ok' : 'no'}"><h3>${state === 'ok' ? '🎉 Đúng rồi!' : 'Đáp án đúng ở trên, em xem lại nhé'}</h3><p>${s.e}</p></div>`}</div>
@@ -81,7 +86,7 @@
           paint(sel);
         }));
         const h = document.getElementById('hear');
-        if (h) h.addEventListener('click', () => { if (!hear(s.say)) document.getElementById('novoice').textContent = 'Máy này chưa có giọng đọc tiếng Việt. Em đọc từng dòng rồi chọn nhé.'; });
+        if (h) h.addEventListener('click', () => hear(s.au, document.getElementById('novoice')));
         const ck = document.getElementById('ck'); if (ck) ck.addEventListener('click', check);
         const nx = document.getElementById('nx'); if (nx) nx.addEventListener('click', () => { i++; if (i < sec.steps.length) start(); else end(); });
         const f = focus && $app.querySelector(focus); if (f) f.focus({ preventScroll: true });

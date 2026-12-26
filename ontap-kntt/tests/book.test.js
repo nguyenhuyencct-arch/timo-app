@@ -15,7 +15,8 @@ for (const [lid, secs] of Object.entries(BOOK)) {
     assert.ok(texts.length >= 3 && new Set(texts).size === texts.length, tag + ': lựa chọn thiếu hoặc trùng');
     if (s.t === 'many') assert.ok(s.o.some((x) => x[1]) && s.o.some((x) => !x[1]), tag + ': cần cả ý đúng và ý sai');
     if (s.t === 'sort') { assert.ok(s.cols.every((_, j) => s.o.some((x) => x[1] === j)), tag + ': có cột trống'); if (s.pic) assert.ok(s.o.every((x) => x[2]), tag + ': thiếu tên hình'); }
-    if (s.say) assert.strictEqual(s.say, s.o[0], tag + ': câu đọc phải khớp đáp án');
+    assert.strictEqual(!!s.say, !!s.au, tag + ': cần đủ câu đọc và file đọc');
+    if (s.say) { assert.strictEqual(s.say, s.o[0], tag + ': câu đọc phải khớp đáp án'); assert.ok(require('fs').existsSync(require('path').join(__dirname, '..', s.au)), tag + ': thiếu file ' + s.au); }
     assert.ok(!B.ready(s, B.blank(s)) && !B.right(s, B.blank(s)), tag + ': chưa làm mà đã tính');
     assert.ok(B.ready(s, B.keyOf(s)) && B.right(s, B.keyOf(s)), tag + ': đáp án không được chấm đúng');
   }
