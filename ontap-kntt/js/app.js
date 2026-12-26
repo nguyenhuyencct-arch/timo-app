@@ -274,8 +274,9 @@
           <button class="qk" data-go="concepts" data-args="${sid}|all"><b>📘 Ôn khái niệm</b><span>${sub.lessons.reduce((a, l) => a + l.questions.filter((q) => q.k).length, 0)} câu định nghĩa, khái niệm</span></button>
         </div>
         ${(sub.exams || []).length ? `<section class="exams"><h2>🏫 Đề kiểm tra định kì</h2><div class="exgrid">${sub.exams.map((ex) => {
-          const h = (store.get('exams', {})[sid + ':' + ex.id] || [])[0];
-          return `<button class="exc" data-go="examIntro" data-args="${sid}|${ex.id}"><b>${ex.name}</b><span>${word(sub)} ${lessonOf(sub, ex.lessons[0]).no}–${lessonOf(sub, ex.lessons[ex.lessons.length - 1]).no}</span><small>${h ? `Lần gần nhất: ${fmt10(h.total)} điểm` : 'Chưa làm'}</small></button>`;
+          const hs = store.get('exams', {})[sid + ':' + ex.id] || [], h = hs[0], F = sub.examFormat;
+          const dn = Array.from({ length: F.fixed }, (_, i) => HS.summary(hs, i + 1)), full = dn.filter((s) => s.state === 'full').length;
+          return `<button class="exc" data-go="examIntro" data-args="${sid}|${ex.id}"><b>${ex.name}</b><span>${word(sub)} ${lessonOf(sub, ex.lessons[0]).no}–${lessonOf(sub, ex.lessons[ex.lessons.length - 1]).no}</span><small>${h ? `Đã làm ${dn.filter((s) => s.times).length}/${F.fixed} đề${full ? ` · 🏆 ${full}` : ''}<br>Gần nhất: ${h.de ? `Đề ${h.de}, ` : ''}${fmt10(h.total)} điểm` : 'Chưa làm'}</small></button>`;
         }).join('')}</div></section>` : ''}
         ${sub.parts.map((pt) => `
           <section class="part">
@@ -603,6 +604,8 @@
   }
 
   // ---------- Đề kiểm tra định kì ----------
+  const HS = window.ONTAP_HISTORY;
+  const deName = (de) => (de ? `Đề ${de}` : 'Đề ngẫu nhiên');
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   /** Ghép đề: chia đều số câu trắc nghiệm cho các bài, giữ thứ tự bài như đề thật; chọn câu tự luận. */
   function makeExam(sub, ex, de) {
@@ -630,7 +633,13 @@
   function examIntro(sid, exId) {
     const sub = byId(sid), ex = sub && (sub.exams || []).find((e) => e.id === exId); if (!ex) return home();
     const F = sub.examFormat, hist = store.get('exams', {})[sid + ':' + exId] || [];
-    const best = (de) => { const h = hist.filter((x) => x.de === de); return h.length ? Math.max(...h.map((x) => x.total)) : null; };
+    const des = Array.from({ length: F.fixed }, (_, i) => i + 1), sums = des.map((de) => HS.summary(hist, de));
+    const log = (de) => {
+      const a = HS.attempts(hist, de); if (!a.length) return '';
+      const s = HS.summary(hist, de);
+      return `<details class="card dlog ${de ? s.state : ''}"><summary><b>${deName(de)}</b> · ${s.times} lần <small>${a.slice(-5).map((x) => fmt10(x.total)).join(' → ')}</small></summary>
+        <div class="hist">${a.slice().reverse().map((h, k) => `<div><span>${de ? `Lần ${h.n}` : 'Đề ngẫu nhiên'} · ${new Date(h.at).toLocaleDateString('vi-VN')}${k === 0 ? ' · gần nhất' : ''}</span><b>${h.total >= HS.FULL ? '🏆 ' : ''}${fmt10(h.total)} điểm</b><small>Trắc nghiệm ${fmt10(h.mcq)}/${fmt10(F.mcq * F.mcqPoint)}${h.graded ? ` + tự luận ${fmt10(h.essay)}/${fmt10(F.essays * F.essayPoint)}` : ' · tự luận chưa chấm'}</small></div>`).join('')}</div></details>`;
+    };
     $app.innerHTML = `${head(ex.name, ['subject', sid])}
       <main class="wrap">
         <section class="card">
@@ -643,14 +652,23 @@
           </div>
           <p class="note">Hết giờ, bài tự động nộp. Mỗi đề số 1–${F.fixed} luôn cùng một bộ câu hỏi để làm lại và so sánh điểm, nhưng thứ tự câu và vị trí đáp án được trộn lại mỗi lần làm; "Đề ngẫu nhiên" mỗi lần một bộ câu khác.</p>
         </section>
-        <h2 class="sec">Chọn đề</h2>
+        <h2 class="sec">Chọn đề <small class="mut">· đã làm ${sums.filter((s) => s.times).length}/${F.fixed}, đạt tối đa ${sums.filter((s) => s.state === 'full').length}/${F.fixed}</small></h2>
+        <p class="legend"><span class="lg">Chưa làm</span><span class="lg did">Đã làm</span><span class="lg full">🏆 Đạt 10 điểm</span></p>
         <div class="degrid">
-          ${Array.from({ length: F.fixed }, (_, i) => i + 1).map((de) => `<button class="dec" data-de="${de}"><b>Đề ${de}</b><small>${best(de) === null ? 'Chưa làm' : `Cao nhất: ${fmt10(best(de))}`}</small></button>`).join('')}
+          ${des.map((de, i) => { const s = sums[i]; return `<button class="dec ${s.state}" data-de="${de}"><b>${s.state === 'full' ? '🏆 ' : s.times ? '✓ ' : ''}Đề ${de}</b>${s.times ? `<span>Lần ${s.times}: <b>${fmt10(s.last.total)}</b> điểm</span><small>Cao nhất: ${fmt10(s.best)} · ${s.state === 'full' ? 'Đã đạt tối đa' : 'Làm lại để lên 10'}</small>` : '<small>Chưa làm</small>'}</button>`; }).join('')}
           <button class="dec rnd" data-de="0"><b>🎲 Đề ngẫu nhiên</b><small>Mỗi lần một đề mới</small></button>
         </div>
-        ${hist.length ? `<h2 class="sec">Các lần làm gần đây</h2><div class="card hist">${hist.slice(0, 8).map((h) => `<div><span>${h.de ? `Đề ${h.de}` : 'Đề ngẫu nhiên'} · ${new Date(h.at).toLocaleDateString('vi-VN')}</span><b>${fmt10(h.total)} điểm</b><small>Trắc nghiệm ${fmt10(h.mcq)}${h.graded ? ` + tự luận ${fmt10(h.essay)}` : ' · tự luận chưa chấm'}</small></div>`).join('')}</div>` : ''}
+        ${hist.length ? `<h2 class="sec">Lịch sử từng đề</h2>${[...des, 0].map(log).join('')}` : ''}
       </main>`;
     $app.querySelectorAll('.dec').forEach((b) => b.addEventListener('click', () => exam(sub, ex, +b.dataset.de)));
+  }
+
+  /** Dòng so sánh với lần làm trước của cùng đề. */
+  function versus(c, sc) {
+    if (sc >= HS.FULL) return '<p class="versus up">🏆 Em đã đạt điểm tối đa đề này!</p>';
+    if (!c) return '<p class="versus">Đây là lần đầu em làm đề này. Xem lại câu sai rồi làm lại để lên 10 nhé.</p>';
+    const what = c.whole ? 'Lần trước' : 'Trắc nghiệm lần trước', d = fmt10(Math.abs(c.diff));
+    return `<p class="versus${c.diff > 0 ? ' up' : ''}">${what} <b>${fmt10(c.from)}</b> → lần này <b>${fmt10(c.to)}</b> ${c.diff > 0 ? `· tăng ${d} điểm 🎉` : c.diff < 0 ? `· giảm ${d} điểm, em xem lại câu sai nhé` : '· bằng lần trước'}</p>`;
   }
 
   function exam(sub, ex, de) {
@@ -707,7 +725,8 @@
       const mcq = right * F.mcqPoint;
       const all = store.get('exams', {}), key = sub.id + ':' + ex.id;
       const rec = { de, mcq, essay: 0, total: mcq, graded: false, at: Date.now() };
-      all[key] = [rec, ...(all[key] || [])].slice(0, 30); store.set('exams', all);
+      const prev = HS.attempts(all[key], de).pop(); all[key] = HS.add(all[key], rec); store.set('exams', all);
+      const times = all[key][0].n;
       const gained = paperPoints(`exam:${key}`, mcq * R.examX, Object.keys(answers).length, right * 2 < qs.length, began);
       const marks = essays.map(() => null);
       const save = () => {
@@ -722,9 +741,10 @@
             ${timeUp ? '<p class="fb no">⏰ Hết giờ! Bài đã được nộp tự động.</p>' : ''}
             <section class="card center"><div class="big">${sc >= 9 ? '🏆' : sc >= 7 ? '👍' : '💪'}</div>
               <h1>${fmt10(sc)} điểm${graded ? '' : ' <small class="mut">(chưa chấm xong tự luận)</small>'}</h1>
-              <p>${label}</p>${gainLine(gained, `exam:${key}`)}
+              <p>${label}${de ? ` · Lần ${times}` : ''}</p>${gainLine(gained, `exam:${key}`)}
+              ${de ? versus(HS.compare(prev, { mcq, total: sc, graded }), sc) : ''}
               <div class="scorebar"><div><span>Trắc nghiệm</span><b>${fmt10(mcq)}/${fmt10(F.mcq * F.mcqPoint)}</b><small>Đúng ${right}/${qs.length} câu</small></div><div><span>Tự luận</span><b>${graded ? fmt10(essay) : '…'}/${fmt10(F.essays * F.essayPoint)}</b><small>${graded ? 'Bố mẹ đã chấm' : 'Bố mẹ chấm bên dưới'}</small></div></div>
-              <div class="acts"><button class="btn main" data-go="examIntro" data-args="${sub.id}|${ex.id}">Làm đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}</div></section>
+              <div class="acts">${de && sc < HS.FULL ? `<button class="btn main" id="again">Làm lại đề ${de}</button>` : ''}<button class="btn ${de && sc < HS.FULL ? 'ghost' : 'main'}" data-go="examIntro" data-args="${sub.id}|${ex.id}">Chọn đề khác</button>${weakOf(sub.id).length ? `<button class="btn ghost" data-go="review" data-args="${sub.id}">Ôn câu sai</button>` : ''}</div></section>
             <h2 class="sec">Phần II. Tự luận — bố mẹ chấm</h2>
             ${essays.map((e, k) => `<article class="card essay-g">
               <div class="qt">Câu ${qs.length + k + 1}. ${e.q} <small class="mut">(${word(sub)} ${lessonOf(sub, e.lessonId).no})</small></div>
@@ -740,6 +760,7 @@
                 <p>Em chọn: <b>${a === undefined ? 'bỏ trống' : q.opts[a]}</b>${ok ? '' : ` · Đáp án: <b>${q.ans}</b>`}</p><p class="ex"><b>Giải thích:</b> ${q.e}</p></details>`;
             }).join('')}
           </main>`;
+        const ag = document.getElementById('again'); if (ag) ag.addEventListener('click', () => { window.scrollTo(0, 0); exam(sub, ex, de); });
         $app.querySelectorAll('.mk').forEach((b) => b.addEventListener('click', () => { marks[+b.dataset.e] = +b.dataset.m; save(); const y = window.scrollY; paint(); window.scrollTo(0, y); }));
       };
       paint();
